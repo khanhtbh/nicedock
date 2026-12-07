@@ -224,7 +224,7 @@ import Testing
         #expect(state.settings.appTheme == .dark)
         #expect(r.result["appearance"]?["dock_style"] == "white")
         #expect(AssistantFixture.failure("set_appearance", ["dock_style": "neon"], on: &state)?.contains("Valid values: lightGlass, liquidGlass, darkGlass") == true)
-        #expect(AssistantFixture.failure("set_appearance", ["scale": 3], on: &state)?.contains("between 0.7 and 1.4") == true)
+        #expect(AssistantFixture.failure("set_appearance", ["scale": 3], on: &state)?.contains("between 0.5 and 1.4") == true)
         #expect(AssistantFixture.failure("set_appearance", ["shadow": "yes please"], on: &state)?.contains("true or false") == true)
         #expect(AssistantFixture.failure("set_appearance", [:], on: &state)?.contains("Pass at least one of") == true)
         let liquid = AssistantFixture.failure("set_appearance", ["dock_style": "liquidGlass"], on: &state)
@@ -256,7 +256,7 @@ import Testing
         #expect(state.settings.replaceSide == .left)
         #expect(AssistantFixture.failure("set_layout", ["replace_edge": "top"], on: &state)?.contains("bottom, left or right") == true)
         #expect(AssistantFixture.failure("set_layout", ["reveal_edge": "bottom"], on: &state)?.contains("left or right") == true)
-        #expect(AssistantFixture.failure("set_layout", ["edge_distance": -4], on: &state)?.contains("between 0 and 80") == true)
+        #expect(AssistantFixture.failure("set_layout", ["edge_distance": -40], on: &state)?.contains("between -10 and 80") == true)
     }
 
     @Test func setLanguage() throws {

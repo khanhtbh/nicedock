@@ -246,6 +246,12 @@ struct Settings: Codable, Equatable {
 
     // Dock
     var runningApps: RunningAppsPlacement = .hidden
+    /// Show only apps with a window on the display hosting each Dock.
+    var runningAppsPerMonitorSetting: Bool? = nil
+    var runningAppsPerMonitor: Bool {
+        get { runningAppsPerMonitorSetting ?? false }
+        set { runningAppsPerMonitorSetting = newValue }
+    }
     var runningAppsCollapsed = false
     var openFoldersInFinder = false
     var dragAppsToRearrange = false
@@ -253,6 +259,9 @@ struct Settings: Codable, Equatable {
     var dragToSwitchProfiles = true
     var showAppLabelsOnHover = true
     var showRunningIndicators = true
+    /// Running-app keys (bundle id, else executable path) in the order the user dragged them. Optional for the same
+    /// reason as `calendarFeeds` below.
+    var runningAppsOrder: [String]? = nil
 
     // Shortcuts
     var toggleHotKey = HotKeySpec(keyCode: 2 /* D */, modifiers: 0x1000 | 0x0800 | 0x0100) // ⌃⌥⌘
@@ -339,6 +348,15 @@ struct Settings: Codable, Equatable {
 }
 
 extension Settings {
+    /// The Dock's alignment along its edge in every layout but Floating. Fixed keeps it in `fixedPosition` (same edge).
+    var placement: DockAlignment {
+        get { scenario == .fixed ? fixedPosition.alignment : alignment }
+        set {
+            guard scenario == .fixed else { alignment = newValue; return }
+            fixedPosition = ScreenPosition.allCases.first { $0.edge == fixedPosition.edge && $0.alignment == newValue } ?? fixedPosition
+        }
+    }
+
     /// Settings → Screens → Move Up / Move Down. With Attached Displays the first connected one in this order wins.
     mutating func moveDisplay(_ id: String, by delta: Int) {
         guard let i = displays.firstIndex(where: { $0.id == id }) else { return }

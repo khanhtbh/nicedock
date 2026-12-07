@@ -145,8 +145,12 @@ final class AppStore {
     }
 
     func removeWidget(_ id: UUID) {
+        let wasTerminal = activeProfile.widgets.first { $0.id == id }?.kind == .terminal
         Secrets.removeAll(for: id)
         updateActive { $0.widgets.removeAll { $0.id == id } }
+        // ponytail: only this path ends the shells; deleting a profile or an assistant edit leaves them until quit.
+        if wasTerminal { Panels.shared.close(); UtilTerminalService.shared.closeAll() }
+        else if !profiles.contains(where: { $0.widgets.contains { $0.kind == .terminal } }) { UtilTerminalService.shared.closeAll() }
     }
 
     func updateWidget(_ id: UUID, _ mutate: (inout WidgetInstance) -> Void) {

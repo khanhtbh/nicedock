@@ -90,7 +90,7 @@ struct AppearancePane: View {
         }
 
         SettingsGroup(title: L("Size and spacing")) {
-            SliderRow(title: L("Dock Size"), value: setting(\.dockScale), range: 0.7...1.4, step: 0.05, minLabel: L("Small"), maxLabel: L("Large")) {
+            SliderRow(title: L("Dock Size"), value: setting(\.dockScale), range: 0.5...1.4, step: 0.05, minLabel: L("Small"), maxLabel: L("Large")) {
                 Fmt.percent($0)
             }
             SliderRow(title: L("Widget Spacing"), value: setting(\.widgetSpacing), range: 0...20, step: 1, minLabel: L("Compact"), maxLabel: L("Spacious")) {
@@ -255,7 +255,7 @@ struct LayoutPane: View {
                 }
             }
             if s.scenario != .floating {
-                SliderRow(title: Self.distanceTitle(side), value: setting(\.edgeDistance), range: 0...80, step: 1) { Fmt.int(Int($0)) + " " + L("pt") }
+                SliderRow(title: Self.distanceTitle(side), value: setting(\.edgeDistance), range: -10...80, step: 1) { Fmt.int(Int($0)) + " " + L("pt") }
             }
             if s.scenario != .fixed && s.scenario != .floating {
                 SettingsRow(title: L("Alignment")) {
@@ -552,6 +552,7 @@ struct DockPane: View {
                     .labelsHidden().frame(width: 180)
             }
             if AppStore.shared.settings.runningApps != .hidden {
+                ToggleRow(title: L("Only apps on this display"), subtitle: L("Each monitor shows only its own visible app windows."), isOn: setting(\.runningAppsPerMonitor))
                 SettingsRow(title: L("Display")) {
                     Picker("", selection: setting(\.runningAppsCollapsed)) {
                         Text(L("Show all")).tag(false)
@@ -859,7 +860,7 @@ struct AboutPane: View {
         let info = Bundle.main.infoDictionary ?? [:]
         VStack(spacing: 14) {
             Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 96, height: 96)
-            Text(verbatim: "NiceDock").font(.ui(26, .bold))
+            Text(verbatim: "Halo Dock").font(.ui(26, .bold))
             Text(L("Your smart second Dock")).font(.ui(14)).foregroundStyle(.secondary)
             Text(L("Version %@ (%@)", info["CFBundleShortVersionString"] as? String ?? "1.0", info["CFBundleVersion"] as? String ?? "1"))
                 .font(.ui(12)).foregroundStyle(.secondary)
@@ -869,7 +870,7 @@ struct AboutPane: View {
                 Button(L("Export Diagnostics…")) { Diagnostics.export() }
             }
             .padding(.top, 6)
-            UpdatesRow()
+            // UpdatesRow() // Updates off while self-developed (see AppDelegate).
             Divider().padding(.vertical, 10)
             VStack(spacing: 6) {
                 Text(L("Inspired by cooldock.app. Built natively with Swift and SwiftUI.")).font(.ui(11.5)).foregroundStyle(.secondary)

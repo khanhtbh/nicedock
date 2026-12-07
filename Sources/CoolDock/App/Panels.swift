@@ -1,4 +1,5 @@
 import AppKit
+import SwiftTerm
 import SwiftUI
 
 /// Floating panel used for expanded widget views and setup sheets.
@@ -116,7 +117,10 @@ final class Panels {
         }) { monitors.append(m) }
         if let m = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .leftMouseDown], handler: { event in
             let consumed = MainActor.assumeIsolated { () -> Bool in
-                if event.type == .keyDown, event.keyCode == 53 { Panels.shared.close(); return true }
+                // Esc belongs to a focused terminal (vim, less); everywhere else it closes the panel.
+                if event.type == .keyDown, event.keyCode == 53, !(event.window?.firstResponder is TerminalView) {
+                    Panels.shared.close(); return true
+                }
                 if event.type == .leftMouseDown, let w = event.window, w !== Panels.shared.panel, !(w is DockPanel) {
                     Panels.shared.close()
                 }

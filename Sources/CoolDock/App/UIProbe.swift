@@ -357,7 +357,7 @@ extension UIProbe {
         c.elements.append("sidebar row " + summary(row))
         let pressed = ProbeAX.press(row)
         // About has no pane header; its first text is the app name.
-        let expectedHeader = pane == .about ? "NiceDock" : title
+        let expectedHeader = pane == .about ? "Halo Dock" : title
         let ok = await wait(3) { settingsAX().flatMap(ProbeAX.title) == title && headerText() == expectedHeader }
         c.step("press sidebar row \"\(title)\"", ["windowTitle": beforeTitle ?? "", "header": beforeHeader ?? ""],
                ["windowTitle": settingsAX().flatMap(ProbeAX.title) ?? "", "header": headerText() ?? ""], pressed && ok)

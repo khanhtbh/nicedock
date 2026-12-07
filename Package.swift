@@ -9,12 +9,14 @@ let package = Package(
         .executable(name: "CoolDock", targets: ["CoolDock"])
     ],
     dependencies: [
-        .package(url: "https://github.com/sparkle-project/Sparkle", from: "2.6.0")
+        .package(url: "https://github.com/sparkle-project/Sparkle", from: "2.6.0"),
+        // Terminal widget: VT100/xterm emulator and PTY.
+        .package(url: "https://github.com/migueldeicaza/SwiftTerm", exact: "1.20.0")
     ],
     targets: [
         .executableTarget(
             name: "CoolDock",
-            dependencies: [.product(name: "Sparkle", package: "Sparkle")],
+            dependencies: [.product(name: "Sparkle", package: "Sparkle"), .product(name: "SwiftTerm", package: "SwiftTerm")],
             path: "Sources/CoolDock",
             swiftSettings: [
                 .enableUpcomingFeature("BareSlashRegexLiterals"),

@@ -18,6 +18,7 @@ enum UtilityWidgets {
         case .colorPicker: UtilColorPickerView(w: w)
         case .converter: UtilConverterView(w: w)
         case .calculator: UtilCalculatorView(w: w)
+        case .terminal: UtilTerminalTile(w: w)
         case .separator: UtilSeparator()
         case .space: UtilSpace(w: w)
         case .bookmarks: UtilBookmarksView(w: w)
@@ -67,6 +68,10 @@ enum UtilityWidgets {
             Divider()
         case .converter:
             Button(L("Swap Currencies")) { UtilConverterView.swap(w) }
+            Divider()
+        case .terminal:
+            Button(L("New Tab")) { UtilTerminalService.shared.newTab(); UtilTerminalPanel.toggle(w) }
+                .disabled(UtilTerminalService.shared.sessions.count >= UtilTerminalService.maxTabs)
             Divider()
         default:
             EmptyView()

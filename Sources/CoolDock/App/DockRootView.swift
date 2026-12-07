@@ -15,22 +15,26 @@ struct DockRootView: View {
         let natural = naturalLength()
         let fitScale = s.overflow == .adapt && natural > model.availableLength ? model.availableLength / natural : 1
         let metrics = DockMetrics(scale: s.dockScale * fitScale, spacing: s.widgetSpacing, cornerRadius: s.cornerRadius)
-        let showTabs = s.showProfileSwitcher && store.profiles.count > 1 && (model.hovering || store.browserOpen)
+        // Tabs that can never show stay out of the layout, or their invisible strip grows the panel and eats clicks.
+        let tabsEnabled = s.showProfileSwitcher && store.profiles.count > 1
+        let showTabs = tabsEnabled && (model.hovering || store.browserOpen)
         // Tabs sit on the side facing the screen: above a bottom Dock, below a top one, beside a column.
         // A right-to-left HStack puts its first view on the right.
         let tabsFirst = model.vertical ? (model.side == .right) != (store.layoutDirection == .rightToLeft) : model.side == .bottom
         let stack = model.vertical ? AnyLayout(HStackLayout(spacing: 6)) : AnyLayout(VStackLayout(spacing: 6))
 
         stack {
-            if tabsFirst { ProfileTabs(model: model).opacity(showTabs ? 1 : 0).allowsHitTesting(showTabs) }
+            if tabsEnabled && tabsFirst { ProfileTabs(model: model).opacity(showTabs ? 1 : 0).allowsHitTesting(showTabs) }
             DockPlate(model: model)
-            if !tabsFirst { ProfileTabs(model: model).opacity(showTabs ? 1 : 0).allowsHitTesting(showTabs) }
+            if tabsEnabled && !tabsFirst { ProfileTabs(model: model).opacity(showTabs ? 1 : 0).allowsHitTesting(showTabs) }
         }
         .animation(s.animations ? .easeOut(duration: 0.18) : nil, value: showTabs)
         .padding(.horizontal, 2)
         .environment(\.palette, store.palette)
         .environment(\.metrics, metrics)
         .environment(\.dockSide, model.side)
+        .environment(\.dockScreenID, model.screenID)
+        .environment(\.dockScreenID, model.screenID)
         .environment(\.layoutDirection, store.layoutDirection)
         .environment(\.locale, Fmt.locale)
         .environment(\.calendar, Fmt.calendar)
@@ -215,6 +219,31 @@ enum DragState {
     static var reordering = false
     /// Stable id for the virtual running-apps cluster.
     static let runningAppsID = UUID(uuidString: "00000000-0000-0000-0000-00000000A115")!
+}
+
+struct DropZone: View {
+    let index: Int
+    let vertical: Bool
+    let active: Bool
+    let onHover: () -> Void
+    let onDrop: ([NSItemProvider]) -> Bool
+    @State private var targeted = false
+    var body: some View {
+        // The hit target lives in an overlay, so insertion zones do not add to measured Dock size.
+        Color.clear
+            .frame(width: 1, height: 1)
+            .overlay {
+                Rectangle().fill(targeted ? Color.accentColor.opacity(0.25) : .clear)
+                    .frame(width: vertical ? 24 : 12, height: vertical ? 12 : 62)
+                    .contentShape(Rectangle())
+            }
+            .contentShape(Rectangle())
+            .onChange(of: targeted) { _, value in if value { onHover() } }
+            .onDrop(of: [.coolDockWidget, .fileURL], isTargeted: $targeted) { providers in
+                onHover()
+                return onDrop(providers)
+            }
+    }
 }
 
 struct WidgetFramesKey: PreferenceKey {
@@ -403,6 +432,14 @@ struct DockContextMenu: View {
                 Button { store.settings.scenario = sc } label: {
                     if store.settings.scenario == sc { Label(sc.title, systemImage: "checkmark") } else { Text(sc.title) }
                 }
+            }
+            if store.settings.scenario != .floating {
+                Divider()
+                let vertical = DockWindow.side(store.settings, screenID: "", full: .zero).isVertical
+                Picker(L("Alignment"), selection: Binding(get: { store.settings.placement }, set: { store.settings.placement = $0 })) {
+                    ForEach([DockAlignment.left, .center, .right]) { Text($0.title(vertical: vertical)).tag($0) }
+                }
+                .pickerStyle(.inline)
             }
             Divider()
             Button(L("Reset Layout")) { DockController.shared.resetLayout() }

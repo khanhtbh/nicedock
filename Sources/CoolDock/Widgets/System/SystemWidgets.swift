@@ -13,6 +13,8 @@ enum SystemWidgets {
         case .storageRing: SysStorageRing(w: w)
         case .temperatureRing: SysTemperatureRing(w: w)
         case .cpuGraph: SysCPUGraph(w: w)
+        case .memoryGraph: SysMemoryGraph(w: w)
+        case .systemOverview: SysSystemOverview(w: w)
         case .networkGraph: SysNetworkGraph(w: w)
         case .devicesBattery: SysDevicesBatteryView(w: w)
         default: Tile(width: w.kind.spec.width) { Text(w.kind.spec.localizedTitle).dock(11) }
@@ -338,9 +340,12 @@ private struct SysAreaChart: View {
     }
 }
 
-/// Header row + chart shared by the CPU and network graphs.
+/// Header row + chart shared by the CPU and network graphs. Customize → Chart Style → Braille swaps the area chart
+/// for Braille dots; two series overlay in the same cells, each in its colour.
 private struct SysGraphLayout<Header: View>: View {
     @Environment(\.metrics) private var m
+    @Environment(\.palette) private var p
+    @Environment(\.widget) private var w
     var width: CGFloat
     var series: [SysAreaChart.Series]
     var top: Double
@@ -356,10 +361,21 @@ private struct SysGraphLayout<Header: View>: View {
                     .padding(.trailing, m.u(6))
                     .frame(height: m.u(18))
                     .padding(.top, m.u(4))
-                SysAreaChart(series: series, top: top, plotTop: chartTop)
-                    .frame(height: m.u(56))
+                if w.string("chart") == "braille" {
+                    ZStack {
+                        ForEach(Array(series.enumerated()), id: \.offset) { _, s in
+                            BrailleChart(values: s.values, color: p.accent(s.color), top: top)
+                        }
+                    }
+                    .frame(height: m.u(34))
                     .padding(.horizontal, m.u(6))
-                    .environment(\.layoutDirection, .leftToRight)
+                    .padding(.top, m.u(23))
+                } else {
+                    SysAreaChart(series: series, top: top, plotTop: chartTop)
+                        .frame(height: m.u(56))
+                        .padding(.horizontal, m.u(6))
+                        .environment(\.layoutDirection, .leftToRight)
+                }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
@@ -389,6 +405,55 @@ struct SysCPUGraph: View {
         }
         .onTapGesture { SysDetails.toggle(w) }
         .demand(SystemMonitor.shared)
+    }
+}
+
+
+struct SysMemoryGraph: View {
+    let w: WidgetInstance
+    @Environment(\.palette) private var p
+    private var mon: SystemMonitor { .shared }
+    var body: some View {
+        SysGraphLayout(width: w.kind.spec.width, series: [.init(values: mon.memoryHistory, color: SysGraphColor.indigo, fill: 0.32)], top: sysChartMax(mon.memoryHistory, floor: 0.08)) {
+            HStack { Image(systemName: "memorychip"); Text(L("RAM")).dock(9, .semibold, p.secondary); Spacer(); Text(Fmt.percent(mon.memory)).dock(11, .bold, mono: true) }
+        }
+        .onTapGesture { SysDetails.toggle(w) }.demand(SystemMonitor.shared)
+    }
+}
+
+struct SysSystemOverview: View {
+    let w: WidgetInstance
+    @Environment(\.metrics) private var m
+    @Environment(\.palette) private var p
+    private var mon: SystemMonitor { .shared }
+
+    var body: some View {
+        Tile(width: w.kind.spec.width, padding: EdgeInsets(top: 5, leading: 7, bottom: 5, trailing: 7)) {
+            VStack(spacing: m.u(4)) {
+                row(L("CPU"), mon.cpu, mon.cpuHistory, chart: SysGraphColor.cyan, braille: SysTint.cyan)
+                row(L("RAM"), mon.memory, mon.memoryHistory, chart: SysGraphColor.indigo, braille: SysTint.blue)
+            }
+        }
+        .onTapGesture { SysDetails.toggle(w) }
+        .demand(SystemMonitor.shared)
+    }
+
+    /// Label, history chart and current value on one line.
+    private func row(_ label: String, _ value: Double, _ history: [Double], chart: Color, braille: Color) -> some View {
+        HStack(spacing: m.u(4)) {
+            Text(label).dock(8, .semibold, p.secondary).frame(width: m.u(22), alignment: .leading)
+            Group {
+                if w.string("chart") == "braille" {
+                    BrailleChart(values: history, color: p.accent(braille))
+                } else {
+                    SysAreaChart(series: [.init(values: history, color: chart, fill: 0.3, width: 1.5)], top: sysChartMax(history, floor: 0.08))
+                        .environment(\.layoutDirection, .leftToRight)
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .frame(height: m.u(21))
+            Text(verbatim: Fmt.percent(value)).dock(10, .bold, mono: true).frame(width: m.u(28), alignment: .trailing)
+        }
     }
 }
 

@@ -17,10 +17,10 @@ enum WidgetKind: String, Codable, CaseIterable, Identifiable {
     // Weather
     case weatherCompact, weatherHero, weatherLocation, forecastDays, weatherToday, weatherCondition, forecastHourly, sunriseSunset, wind
     // System
-    case batteryRing, cpuRing, memoryRing, storageRing, temperatureRing, cpuGraph, networkGraph, devicesBattery
+    case batteryRing, cpuRing, memoryRing, storageRing, temperatureRing, cpuGraph, memoryGraph, systemOverview, networkGraph, devicesBattery
     // Controls & tools
     case audioControls, appVolume, quickToggles, windowManager, clipboard, screenshots, recentScreenshots, voiceMemo, emoji
-    case colorPicker, converter, calculator, separator, space
+    case colorPicker, converter, calculator, terminal, separator, space
     // Media & photos
     case nowPlaying, nowPlayingHero, backgroundSounds, youtubeVideo, recentPhoto, wallpaper
     // Mail, notes, phone
@@ -75,6 +75,8 @@ enum WidgetCatalog {
     }
     static let cityField = ConfigField(key: "city", title: "Location", type: .city, help: "Leave empty to use your current location.")
     static let accentField = ConfigField(key: "color", title: "Accent Color", type: .color)
+    static let chartStyleField = ConfigField(key: "chart", title: "Chart Style",
+                                             type: .choice([ConfigOption(value: "area", title: "Area"), ConfigOption(value: "braille", title: "Braille")]))
 
     // swiftlint:disable:next function_body_length cyclomatic_complexity
     static func spec(_ kind: WidgetKind) -> WidgetSpec {
@@ -257,9 +259,17 @@ enum WidgetCatalog {
         case .temperatureRing:
             return WidgetSpec(category: .system, title: "Temperature", summary: "Thermal state of your Mac.", symbol: "thermometer.medium", width: 70, visibility: [.temperatureHigh])
         case .cpuGraph:
-            return WidgetSpec(category: .system, title: "CPU History", summary: "Live CPU graph.", symbol: "waveform.path.ecg", width: 150, visibility: [.cpuHigh])
+            return WidgetSpec(category: .system, title: "CPU History", summary: "Live CPU graph.", symbol: "waveform.path.ecg", width: 150,
+                              fields: [chartStyleField], defaults: ["chart": "area"], visibility: [.cpuHigh])
+        case .memoryGraph:
+            return WidgetSpec(category: .system, title: "Memory History", summary: "Live memory pressure graph.", symbol: "memorychip", width: 150,
+                              fields: [chartStyleField], defaults: ["chart": "area"], visibility: [.memoryHigh])
+        case .systemOverview:
+            return WidgetSpec(category: .system, title: "System Overview", summary: "CPU and memory history at a glance.", symbol: "waveform.path.ecg", width: 150,
+                              fields: [chartStyleField], defaults: ["chart": "area"])
         case .networkGraph:
-            return WidgetSpec(category: .system, title: "Network", summary: "Download and upload speed.", symbol: "arrow.up.arrow.down", width: 166)
+            return WidgetSpec(category: .system, title: "Network", summary: "Download and upload speed.", symbol: "arrow.up.arrow.down", width: 166,
+                              fields: [chartStyleField], defaults: ["chart": "area"])
         case .devicesBattery:
             return WidgetSpec(category: .system, title: "Devices Battery", summary: "Battery of connected keyboards, mice and headphones.", symbol: "keyboard", width: 160)
 
@@ -302,6 +312,8 @@ enum WidgetCatalog {
                               defaults: ["from": "USD", "to": "EUR", "amount": "500"])
         case .calculator:
             return WidgetSpec(category: .utilities, title: "Calculator", summary: "Type math, get answers.", symbol: "plus.forwardslash.minus", width: 183)
+        case .terminal:
+            return WidgetSpec(category: .utilities, title: "Terminal", summary: "Shell sessions in tabs, live in the Dock.", symbol: "terminal", width: 266)
         case .separator:
             return WidgetSpec(category: .utilities, title: "Separator", summary: "A thin divider.", symbol: "line.diagonal", width: 9, bare: true)
         case .space:

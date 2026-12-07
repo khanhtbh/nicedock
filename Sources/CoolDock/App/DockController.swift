@@ -218,7 +218,9 @@ final class DockWindow {
     /// Where the Dock panel goes for the Layout settings (scenario, position, alignment, edge distance, floating origin)
     /// on a display with `full` and `visible` frames. Hidden reveal scenarios park the panel just off the edge.
     nonisolated static func frame(_ settings: Settings, screenID: String, size: CGSize, visible vf: NSRect, full: NSRect, revealed: Bool) -> NSRect {
-        let edge = CGFloat(settings.edgeDistance)
+        // Below 0 tucks the panel's transparent shadow margin (10–14 pt) past the screen edge so the plate itself can
+        // touch it; without a shadow there is no margin, and a negative value would push the plate off screen.
+        let edge = CGFloat(max(settings.edgeDistance, settings.shadow ? -10 : 0))
         var x: CGFloat
         var y: CGFloat
 
@@ -518,7 +520,7 @@ final class DockController {
         observers.append(nc.addObserver(forName: .coolDockSettingsChanged, object: nil, queue: .main) { _ in
             MainActor.assumeIsolated { DockController.shared.settingsChanged() }
         })
-        for name in [NSWorkspace.activeSpaceDidChangeNotification, NSWorkspace.didActivateApplicationNotification] {
+        for name in [NSWorkspace.activeSpaceDidChangeNotification, NSWorkspace.didActivateApplicationNotification, NSWorkspace.didLaunchApplicationNotification] {
             observers.append(wnc.addObserver(forName: name, object: nil, queue: .main) { _ in
                 MainActor.assumeIsolated {
                     DockController.shared.evaluateFullscreen()

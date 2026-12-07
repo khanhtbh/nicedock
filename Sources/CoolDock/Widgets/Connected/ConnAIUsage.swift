@@ -116,7 +116,7 @@ actor ConnLocalUsage {
     /// OpenCode's SQLite store is queried with a time filter (cheap), so only the aggregate is cached.
     func opencode(range: ConnRange) async throws -> ConnSnapshot {
         let key = "opencode.\(range.rawValue)"
-        if let hit = results[key], Date().timeIntervalSince(hit.at) < 600 { return hit.snap }
+        if let hit = results[key], Date().timeIntervalSince(hit.at) < 15 { return hit.snap }
         let since = range.start()
         let rows = try await Task.detached(priority: .utility) { try ConnOpenCode.scan(since: since) }.value
         let snap = ConnOpenCode.aggregate(rows, range: range)
@@ -126,7 +126,7 @@ actor ConnLocalUsage {
 
     private func usage(_ source: ConnLogSource, range: ConnRange) async throws -> ConnSnapshot {
         let key = "\(source.rawValue).\(range.rawValue)"
-        if let hit = results[key], Date().timeIntervalSince(hit.at) < 600 { return hit.snap }
+        if let hit = results[key], Date().timeIntervalSince(hit.at) < 15 { return hit.snap }
         // One scan per source at a time; a waiting caller then runs its own (cheap, incremental) pass.
         while let running = scanning[source] { _ = try? await running.value }
         let previous = files[source] ?? [:]

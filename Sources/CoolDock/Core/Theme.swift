@@ -239,6 +239,7 @@ private struct PaletteKey: EnvironmentKey {
 }
 private struct MetricsKey: EnvironmentKey { static let defaultValue = DockMetrics() }
 private struct DockSideKey: EnvironmentKey { static let defaultValue = DockSide.bottom }
+private struct DockScreenIDKey: EnvironmentKey { static let defaultValue = "" }
 
 extension EnvironmentValues {
     var palette: DockPalette {
@@ -253,6 +254,11 @@ extension EnvironmentValues {
     var dockSide: DockSide {
         get { self[DockSideKey.self] }
         set { self[DockSideKey.self] = newValue }
+    }
+    /// Stable display ID for per-monitor widgets.
+    var dockScreenID: String {
+        get { self[DockScreenIDKey.self] }
+        set { self[DockScreenIDKey.self] = newValue }
     }
 }
 

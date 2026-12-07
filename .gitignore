@@ -6,6 +6,7 @@ xcuserdata/
 DerivedData/
 .DS_Store
 .claude/
+.serena
 __pycache__/
 
 # Kept on the developer's Mac, never published: guides, research, verification evidence and reference frames.

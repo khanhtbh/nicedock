@@ -5,10 +5,10 @@
     <key>CFBundleDevelopmentRegion</key><string>en</string>
     <key>CFBundleExecutable</key><string>NiceDock</string>
     <key>CFBundleIconFile</key><string>AppIcon</string>
-    <key>CFBundleIdentifier</key><string>app.nicedock.NiceDock</string>
+    <key>CFBundleIdentifier</key><string>sito.kei.kdock</string>
     <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
-    <key>CFBundleName</key><string>NiceDock</string>
-    <key>CFBundleDisplayName</key><string>NiceDock</string>
+    <key>CFBundleName</key><string>Halo Dock</string>
+    <key>CFBundleDisplayName</key><string>Halo Dock</string>
     <key>CFBundlePackageType</key><string>APPL</string>
     <key>CFBundleShortVersionString</key><string>1.2.0</string>
     <key>CFBundleVersion</key><string>4</string>

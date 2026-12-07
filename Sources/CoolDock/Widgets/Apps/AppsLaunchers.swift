@@ -331,13 +331,22 @@ private struct AppsRunningIcon: View {
 struct AppsRunningAppsTile: View {
     @Environment(\.metrics) private var m
     @Environment(\.dockSide) private var side
+    @Environment(\.layoutDirection) private var direction
+    @Environment(\.dockScreenID) private var screenID
     let w: WidgetInstance
+    @State private var dragging: pid_t?
+    @State private var dragOffset: CGFloat = 0
+    /// A drag ends with a mouse-up on the button; this keeps that from also activating the app.
+    @State private var suppressTap = false
 
     var body: some View {
         let settings = AppStore.shared.settings
         let running = RunningApps.shared
         let pinned = Set(AppStore.shared.activeProfile.widgets.filter { $0.kind == .app }.compactMap { AppsLaunch.bundleID($0.string("path")) })
-        let apps = running.apps.filter { app in app.bundleIdentifier.map { !pinned.contains($0) } ?? true }
+        let visibleApps = settings.runningAppsPerMonitor
+            ? running.apps.filter { running.windowPIDs[screenID]?.contains($0.processIdentifier) == true } : running.apps
+        let apps = AppsRunningOrder.sorted(visibleApps.filter { app in app.bundleIdentifier.map { !pinned.contains($0) } ?? true },
+                                           key: AppsRunningOrder.key, order: settings.runningAppsOrder ?? [])
         if settings.runningAppsCollapsed {
             Button {
                 Panels.shared.toggle(w.id) { AppsRunningPanel() }
@@ -357,7 +366,8 @@ struct AppsRunningAppsTile: View {
             let stack = side.isVertical ? AnyLayout(VStackLayout(spacing: m.gap)) : AnyLayout(HStackLayout(spacing: m.gap))
             stack {
                 ForEach(apps, id: \.processIdentifier) { app in
-                    Button { AppsLaunch.activate(app) } label: {
+                    let lifted = dragging == app.processIdentifier
+                    Button { if !suppressTap { AppsLaunch.activate(app) } } label: {
                         AppsBareSlot(dot: settings.showRunningIndicators) {
                             AppsRunningIcon(app: app, size: 54)
                                 .appsIconStyle()
@@ -366,6 +376,12 @@ struct AppsRunningAppsTile: View {
                         }
                     }
                     .buttonStyle(PressableStyle())
+                    .offset(x: lifted && !side.isVertical ? dragOffset : 0, y: lifted && side.isVertical ? dragOffset : 0)
+                    .scaleEffect(lifted ? 1.06 : 1)
+                    .zIndex(lifted ? 1 : 0)
+                    .simultaneousGesture(reorder(app, in: apps))
+                    // Preserve the app URL drag so it can be dropped on the Dock plate to pin it.
+                    .onDrag { AppsFileOps.dragProvider(app.bundleURL ?? URL(fileURLWithPath: AppsRunningOrder.key(app))) }
                     .accessibilityLabel(app.localizedName ?? "")
                     .help(settings.showAppLabelsOnHover ? (app.localizedName ?? "") : "")
                     // Native app menu (Keep in Dock lives in Options ▸); the cluster's own items follow it.
@@ -376,5 +392,63 @@ struct AppsRunningAppsTile: View {
             .animation(.spring(response: 0.3, dampingFraction: 0.85), value: apps.map(\.processIdentifier))
             .demand(AppsDockBadges.shared)
         }
+    }
+
+    /// Drag along the Dock to reorder, like the macOS Dock. Same rule as pinned tiles: plain drag with
+    /// Settings → Dock → Drag apps to rearrange, otherwise ⌘-drag (or any drag while the Widget Browser is open).
+    private func reorder(_ app: NSRunningApplication, in apps: [NSRunningApplication]) -> some Gesture {
+        DragGesture(minimumDistance: 5, coordinateSpace: .global)
+            .onChanged { v in
+                if dragging == nil {
+                    let store = AppStore.shared
+                    guard store.settings.dragAppsToRearrange || store.browserOpen || NSEvent.modifierFlags.contains(.command) else { return }
+                    dragging = app.processIdentifier
+                    suppressTap = true
+                    DragState.reordering = true
+                    Panels.shared.close()
+                }
+                guard dragging == app.processIdentifier else { return }
+                dragOffset = side.isVertical ? v.translation.height : v.translation.width
+            }
+            .onEnded { _ in
+                guard dragging == app.processIdentifier else { return }
+                let flip: CGFloat = !side.isVertical && direction == .rightToLeft ? -1 : 1
+                let steps = Int((dragOffset * flip / (m.u(62) + m.gap)).rounded())
+                if steps != 0, let from = apps.firstIndex(of: app) {
+                    let store = AppStore.shared
+                    store.settings.runningAppsOrder = AppsRunningOrder.moving(apps.map(AppsRunningOrder.key), from: from, to: from + steps,
+                                                                              saved: store.settings.runningAppsOrder ?? [])
+                }
+                dragging = nil
+                dragOffset = 0
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
+                    suppressTap = false
+                    DragState.reordering = false
+                }
+            }
+    }
+}
+
+/// The order the user dragged running apps into (Settings `runningAppsOrder`).
+enum AppsRunningOrder {
+    static func key(_ app: NSRunningApplication) -> String {
+        app.bundleIdentifier ?? app.executableURL?.path ?? "pid.\(app.processIdentifier)"
+    }
+
+    /// Apps with a saved place first, in that order; the others after them in launch order.
+    static func sorted<T>(_ items: [T], key: (T) -> String, order: [String]) -> [T] {
+        let rank = Dictionary(order.enumerated().map { ($1, $0) }, uniquingKeysWith: min)
+        return items.enumerated()
+            .sorted { (rank[key($0.element)] ?? .max, $0.offset) < (rank[key($1.element)] ?? .max, $1.offset) }
+            .map(\.element)
+    }
+
+    /// `keys` (what is on screen) with one moved; saved apps that aren't running now keep their order after them.
+    // ponytail: an app that quits drops to the end of the saved order. Keep per-app neighbours if that bothers.
+    static func moving(_ keys: [String], from: Int, to: Int, saved: [String]) -> [String] {
+        var k = keys
+        let item = k.remove(at: from)
+        k.insert(item, at: max(0, min(to, k.count)))
+        return k + saved.filter { !k.contains($0) }
     }
 }

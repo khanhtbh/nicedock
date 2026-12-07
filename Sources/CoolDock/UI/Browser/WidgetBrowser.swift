@@ -33,7 +33,9 @@ struct WidgetBrowserView: View {
 
     var body: some View {
         NavigationSplitView {
-            List(selection: $category) {
+            // Rows are tagged `WidgetCategory?` (nil = All Widgets), so the selection must be `WidgetCategory??`:
+            // with `$category` the list looked for plain `WidgetCategory` tags, matched none, and ignored every click.
+            List(selection: Binding<WidgetCategory??>(get: { .some(category) }, set: { if let c = $0 { category = c } })) {
                 Section {
                     row(nil, title: L("All Widgets"), symbol: "square.grid.2x2", tint: .accentColor, count: WidgetCatalog.browsable.count)
                 }

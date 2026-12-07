@@ -1,7 +1,7 @@
 # NiceDock
 
 A native macOS **second Dock with live widgets**: music, todos, events, weather, search, system
-stats, quick actions and 111 widgets in one dock beside the macOS Dock. Written from scratch in
+stats, quick actions and 113 widgets in one dock beside the macOS Dock. Written from scratch in
 Swift/SwiftUI; the design is inspired by [CoolDock](https://cooldock.app), and NiceDock is not affiliated with it.
 
 **Website:** [farvisun.github.io/nicedock](https://farvisun.github.io/nicedock/) ·
@@ -105,11 +105,11 @@ app tile's right-click menu against the real app.
 | Clocks & focus | Clock, Clock with Seconds, Time & Date, Time Card, Date, Day & Date, Date/Time/Weather, Flip Clock, Analog (dark/light), World Clock, Pixel Clock, Timer, Stopwatch, Pomodoro, Drink Water, Posture |
 | Calendar & tasks | Today's Events, Agenda, Week, Next Meeting, Zoom Meeting, Day/Month/Year Progress, Progress Ring, Reminders, Todo, Habit Tracker, Linear |
 | Weather | Weather, Weather & Forecast, Details, Daily, Today & Forecast, Conditions, Hourly, Sunrise & Sunset, Wind |
-| System & controls | Battery, CPU, Memory, Storage, Temperature, CPU History, Network, Devices Battery, Audio, App Volume (per-app volume and mute, macOS 14.2+), Quick Toggles, Clipboard, Screenshots, Recent Screenshots, Voice Memo, Emoji |
-| Utilities | Color Picker, Converter, Calculator, Bookmarks, Search Web, Window Manager, Separator, Space |
+| System & controls | Battery, CPU, Memory, Storage, Temperature, CPU History, Network (area or Braille charts), Devices Battery, Audio, App Volume (per-app volume and mute, macOS 14.2+), Quick Toggles, Clipboard, Screenshots, Recent Screenshots, Voice Memo, Emoji |
+| Utilities | Color Picker, Converter, Calculator, Terminal, Bookmarks, Search Web, Window Manager, Separator, Space |
 | Media & people | Now Playing (any app: Music, Spotify, browsers, Podcasts, VLC…), Now Playing Large, Background Sounds, YouTube Video, Recent Photo, Wallpaper, Mail, Latest Mail, Notes, Quick Contacts, Contact Card |
 | Markets | Stock, Stock Chart, Watchlist, Crypto, Crypto Chart, Crypto Watchlist |
-| Connected | Polar, Stripe, Dodo Payments, Shopify ×3, Plausible, Simple Analytics, DataFast, Visitors Chart, Dub, Resend, GitHub, Supabase, X, TikTok, YouTube, AI Usage (Claude Code, Codex, OpenCode, Antigravity, Cursor, GitHub Copilot, Gemini API, Perplexity, Grok, GLM / Z.ai, Anthropic/OpenAI admin APIs) |
+| Connected | Polar, Stripe, Dodo Payments, Shopify ×3, Plausible, Simple Analytics, DataFast, Visitors Chart, Dub, Resend, GitHub, Supabase, X, TikTok, YouTube, AI Processes, AI Usage (Claude Code, Codex, OpenCode, Antigravity, Cursor, GitHub Copilot, Gemini API, Perplexity, Grok, GLM / Z.ai, Anthropic/OpenAI admin APIs) |
 
 Data sources: Open-Meteo (weather, no key), Frankfurter (currency), Yahoo Finance and Binance
 (quotes), EventKit and ICS/webcal calendar feeds (Google, iCloud, Outlook, Fastmail, any .ics link), CoreAudio,

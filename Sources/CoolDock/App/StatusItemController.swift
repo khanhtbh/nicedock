@@ -9,7 +9,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         if visible, item == nil {
             let i = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
             if let button = i.button {
-                let image = NSImage(systemSymbolName: "dock.rectangle", accessibilityDescription: "NiceDock")
+                let image = NSImage(systemSymbolName: "dock.rectangle", accessibilityDescription: "Halo Dock")
                 image?.isTemplate = true
                 button.image = image
             }
@@ -95,9 +95,10 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         hm.addItem(action(L("Show Onboarding"), #selector(showOnboarding)))
         help.submenu = hm
         menu.addItem(help)
-        let update = NSMenuItem(title: L("Check for Updates…"), action: #selector(AppUpdater.checkNow), keyEquivalent: "")
-        update.target = AppUpdater.shared
-        menu.addItem(update)
+        // Updates off while self-developed (see AppDelegate).
+        // let update = NSMenuItem(title: L("Check for Updates…"), action: #selector(AppUpdater.checkNow), keyEquivalent: "")
+        // update.target = AppUpdater.shared
+        // menu.addItem(update)
         menu.addItem(.separator())
         menu.addItem(action(L("Quit NiceDock"), #selector(quit), key: "q"))
     }

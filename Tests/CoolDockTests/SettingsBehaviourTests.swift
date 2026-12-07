@@ -257,6 +257,15 @@ struct LayoutPaneBehaviourTests {
         #expect(frame { $0.scenario = .fixed; $0.fixedPosition = .topCenter; $0.edgeDistance = 0 }.maxY == visible.maxY)
     }
 
+    @Test func placementAlignsEveryLayoutAndKeepsTheFixedEdge() {
+        #expect(frame { $0.scenario = .swapBottom; $0.placement = .left }.minX == 8)
+        #expect(frame { $0.scenario = .fixed; $0.placement = .right } == NSRect(x: 832, y: 78, width: 600, height: 100))
+        var s = CoolDock.Settings()
+        s.fixedPosition = .rightCenter
+        s.placement = .left
+        #expect(s.fixedPosition == .rightTop && s.placement == .left && s.alignment == .center)
+    }
+
     @Test func revealScenariosHideOffTheEdge() {
         #expect(frame { $0.scenario = .revealBottom }.minY == 78)
         #expect(frame({ $0.scenario = .revealBottom }, revealed: false).maxY == -4, "parked below the screen")

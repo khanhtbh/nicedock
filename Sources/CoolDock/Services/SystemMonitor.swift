@@ -13,6 +13,7 @@ final class SystemMonitor {
     private(set) var cpu: Double = 0
     private(set) var cpuHistory: [Double] = Array(repeating: 0, count: 40)
     private(set) var memory: Double = 0
+    private(set) var memoryHistory: [Double] = Array(repeating: 0, count: 40)
     private(set) var memoryUsedGB: Double = 0
     private(set) var memoryTotalGB: Double = Double(ProcessInfo.processInfo.physicalMemory) / 1_073_741_824
     private(set) var downRate: Double = 0
@@ -176,6 +177,8 @@ final class SystemMonitor {
         let total = Double(ProcessInfo.processInfo.physicalMemory)
         memoryUsedGB = used / 1_073_741_824
         memory = min(1, used / total)
+    memoryHistory.append(memory)
+    if memoryHistory.count > 40 { memoryHistory.removeFirst() }
     }
 
     // MARK: Network

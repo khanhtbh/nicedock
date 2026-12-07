@@ -308,7 +308,7 @@ enum DockTools {
         }
         if let v = try args.choice("widget_surface", WidgetSurface.self) { s.widgetSurface = v }
         if let v = try args.choice("theme", AppTheme.self, aliases: ["system": .auto, "automatic": .auto]) { s.appTheme = v }
-        if let v = try args.double("scale", in: 0.7...1.4, step: 0.05) { s.dockScale = v }
+        if let v = try args.double("scale", in: 0.5...1.4, step: 0.05) { s.dockScale = v }
         if let v = try args.double("spacing", in: 0...20, step: 1, unit: "pt") { s.widgetSpacing = v }
         if let v = try args.double("corner_radius", in: 4...22, step: 0.5, unit: "pt") { s.cornerRadius = v }
         if let v = try args.choice("overflow", OverflowMode.self) { s.overflow = v }
@@ -356,7 +356,7 @@ enum DockTools {
             s.floatsVertically = v
             if s.scenario != .floating { notes.append("floating_vertical only applies to the floating scenario.") }
         }
-        if let v = try args.double("edge_distance", in: 0...80, step: 1, unit: "pt") { s.edgeDistance = v }
+        if let v = try args.double("edge_distance", in: -10...80, step: 1, unit: "pt") { s.edgeDistance = v }
         if let v = try args.choice("alignment", DockAlignment.self) { s.alignment = v }
         if let v = try args.double("show_delay", in: 0...2, step: 0.05, unit: "s") { s.showDelay = v }
         if let v = try args.double("hide_delay", in: 0...3, step: 0.05, unit: "s") { s.hideDelay = v }

@@ -88,28 +88,69 @@ final class ZoomDetector {
     }
 }
 
-/// Running GUI apps, kept current via workspace notifications.
+/// Running GUI apps and which display each one has windows on. Workspace notifications give instant updates;
+/// a 0.5 s poll (only while the running-apps cluster is shown) catches what they miss: an app that turns into a
+/// regular app after its launch notification, its first window appearing, and windows moved between displays.
 @Observable
 @MainActor
 final class RunningApps {
     static let shared = RunningApps()
     private(set) var apps: [NSRunningApplication] = []
     private(set) var frontmost: pid_t = 0
+    /// Display id (`DockController.stableID`) → apps with a normal window on it. Read by "Only apps on this display".
+    private(set) var windowPIDs: [String: Set<pid_t>] = [:]
+    @ObservationIgnored private var poll: Timer?
 
     init() {
         reload()
         let wnc = NSWorkspace.shared.notificationCenter
         for name in [NSWorkspace.didLaunchApplicationNotification, NSWorkspace.didTerminateApplicationNotification,
-                     NSWorkspace.didActivateApplicationNotification, NSWorkspace.didHideApplicationNotification, NSWorkspace.didUnhideApplicationNotification] {
-            wnc.addObserver(forName: name, object: nil, queue: .main) { _ in MainActor.assumeIsolated { RunningApps.shared.reload() } }
+                     NSWorkspace.didActivateApplicationNotification, NSWorkspace.didHideApplicationNotification,
+                     NSWorkspace.didUnhideApplicationNotification, NSWorkspace.activeSpaceDidChangeNotification] {
+            wnc.addObserver(forName: name, object: nil, queue: .main) { _ in MainActor.assumeIsolated { RunningApps.shared.tick() } }
         }
+        // ponytail: 0.5 s poll (one CGWindowList call, ~1 ms) while running apps are shown. AX window events
+        // (WindowEventHub) would make it instant but need Accessibility; add them if 0.5 s feels slow.
+        poll = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { _ in
+            MainActor.assumeIsolated {
+                guard AppStore.shared.settings.runningApps != .hidden else { return }
+                RunningApps.shared.tick()
+            }
+        }
+    }
+
+    /// Refreshes the app list and, with "Only apps on this display", the window map. Assigns only on change,
+    /// so the Dock redraws only when something visible changed.
+    func tick() {
+        reload()
+        guard AppStore.shared.settings.runningAppsPerMonitor else { return }
+        let infos = (CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]]) ?? []
+        let screens = NSScreen.screens.map { (id: DockController.stableID($0), frame: $0.frame) }
+        let map = Self.pidsByScreen(infos, screens: screens, primaryHeight: NSScreen.screens.first?.frame.maxY ?? 0)
+        if map != windowPIDs { windowPIDs = map }
     }
 
     func reload() {
         let me = ProcessInfo.processInfo.processIdentifier
         let fresh = NSWorkspace.shared.runningApplications.filter { $0.activationPolicy == .regular && $0.processIdentifier != me }
         if fresh.map(\.processIdentifier) != apps.map(\.processIdentifier) { apps = fresh }
-        frontmost = NSWorkspace.shared.frontmostApplication?.processIdentifier ?? 0
+        let front = NSWorkspace.shared.frontmostApplication?.processIdentifier ?? 0
+        if front != frontmost { frontmost = front }
+    }
+
+    /// Normal windows (layer 0, visible) per display, each counted on the display holding its centre. Window
+    /// bounds use a top-left origin on the primary display; `NSScreen` frames a bottom-left one, hence the flip.
+    nonisolated static func pidsByScreen(_ infos: [[String: Any]], screens: [(id: String, frame: CGRect)], primaryHeight: CGFloat) -> [String: Set<pid_t>] {
+        var out: [String: Set<pid_t>] = [:]
+        for info in infos {
+            guard (info[kCGWindowLayer as String] as? Int) == 0, (info[kCGWindowAlpha as String] as? Double ?? 1) > 0,
+                  let pid = info[kCGWindowOwnerPID as String] as? Int32,
+                  let b = info[kCGWindowBounds as String] as? [String: CGFloat],
+                  let w = b["Width"], let h = b["Height"], w > 1, h > 1 else { continue }
+            let center = CGPoint(x: (b["X"] ?? 0) + w / 2, y: primaryHeight - (b["Y"] ?? 0) - h / 2)
+            if let screen = screens.first(where: { $0.frame.contains(center) }) { out[screen.id, default: []].insert(pid) }
+        }
+        return out
     }
 
     func isRunning(path: String) -> Bool {

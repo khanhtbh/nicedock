@@ -125,7 +125,7 @@ final class MCPServer {
         return [
             "protocolVersion": .string(protocolVersion),
             "capabilities": ["tools": ["listChanged": false]],
-            "serverInfo": ["name": .string(Self.serverName), "title": "NiceDock", "version": .string(Self.version)],
+            "serverInfo": ["name": .string(Self.serverName), "title": "Halo Dock", "version": .string(Self.version)],
             "instructions": .string(Self.instructions)
         ]
     }

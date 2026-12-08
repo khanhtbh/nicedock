@@ -77,7 +77,7 @@ enum SettingsWindow {
         if let pane { nav.pane = pane }
         nav.anchor = anchor
         Panels.shared.close()
-        host.show(title: L("NiceDock Settings"), size: NSSize(width: 860, height: 640), minSize: NSSize(width: 760, height: 520), toolbar: true) {
+        host.show(title: L("Halo Dock Settings"), size: NSSize(width: 860, height: 640), minSize: NSSize(width: 760, height: 520), toolbar: true) {
             SettingsRoot(nav: nav).id(AppStore.shared.languageRevision)
         }
     }
@@ -178,17 +178,17 @@ struct SettingsRoot: View {
 enum SettingsSearchIndex {
     static func keywords(_ pane: SettingsPane) -> [String] {
         switch pane {
-        case .general: return [L("Launch at login"), L("Menu bar"), L("Weather units"), L("Screenshots"), L("Diagnostics")]
-        case .appearance: return [L("Dock Style"), L("Dock Size"), L("Widget Spacing"), L("Monochrome"), L("Transparency"), L("Corner Radius"), L("Theme")]
+        case .general: return [L("Launch at login"), L("Menu bar"), L("Screenshots"), L("Diagnostics")]
+        case .appearance: return [L("Dock Style"), L("Dock Size"), L("Widget Spacing"), L("Monochrome"), L("Corner Radius"), L("Theme")]
         case .layout: return [L("Position"), L("Reveal"), L("Floating"), L("Fullscreen"), L("Auto-Hide"), L("Windows"), L("Reserve Dock Space"), L("Hide on Window Hover")]
         case .screens: return [L("Displays"), L("Monitor")]
         case .dock: return [L("Running apps"), L("Folders"), L("Drag")]
         case .profiles: return [L("Profile switcher")]
         case .widgets: return [L("Visibility"), L("Customize"), L("App Volume"), L("Remember volume per app")]
         case .shortcuts: return [L("Hotkey"), L("Keyboard")]
-        case .language: return ["فارسی", "Persian", "Estedad", L("Calendar"), L("Digits"), L("24-hour")]
+        case .language: return ["فارسی", "Persian", "Estedad", L("Calendar"), L("Digits"), L("24-hour"), L("Weather units"), L("Temperature unit")]
         case .privacy: return [L("Permissions"), L("Keychain"), L("Credentials"), L("Encrypted File"), L("Accessibility"), L("Calendar Feeds"), "ICS", "webcal", L("AI Assistant"), "MCP", "Claude", "Codex", "Cursor", "VS Code"]
-        case .performance: return [L("Memory"), L("CPU"), L("Cache")]
+        case .performance: return [L("Memory"), L("CPU"), L("Cache"), L("Transparency"), L("Animations")]
         case .about: return [L("Version")]
         }
     }

@@ -12,7 +12,7 @@ struct GeneralPane: View {
     var body: some View {
         PaneHeader(pane: .general, subtitle: L("Startup behaviour, the menu bar icon, units and diagnostics."))
         SettingsGroup(title: L("Startup")) {
-            SettingsRow(title: L("Launch NiceDock at login"), subtitle: LoginItem.needsApproval ? L("Waiting for approval in System Settings → Login Items.") : nil) {
+            SettingsRow(title: L("Launch Halo Dock at login"), subtitle: LoginItem.needsApproval ? L("Waiting for approval in System Settings → Login Items.") : nil) {
                 HStack {
                     if LoginItem.needsApproval { Button(L("Open Login Items")) { LoginItem.openSystemSettings() } }
                     Toggle("", isOn: Binding(get: { loginEnabled }, set: { LoginItem.set($0); loginEnabled = LoginItem.isEnabled; store.settings.launchAtLogin = $0 }))
@@ -20,13 +20,6 @@ struct GeneralPane: View {
                 }
             }
             ToggleRow(title: L("Show menu bar icon"), subtitle: L("You can still open Settings by right-clicking the Dock."), isOn: setting(\.showMenuBarIcon))
-        }
-        SettingsGroup(title: L("Weather")) {
-            SettingsRow(title: L("Temperature unit")) {
-                Picker("", selection: setting(\.temperatureUnit)) {
-                    ForEach(TemperatureUnit.allCases) { Text($0.title).tag($0) }
-                }.labelsHidden().frame(width: 200)
-            }
         }
         SettingsGroup(title: L("Screenshots"), footer: L("Recent Screenshots reads the macOS screenshot folder, Desktop and Pictures/Screenshots automatically.")) {
             SettingsRow(title: L("Screenshot folder"), subtitle: store.settings.screenshotFolder ?? L("Automatic locations")) {
@@ -45,7 +38,7 @@ struct GeneralPane: View {
                 Button(L("Export…")) { Diagnostics.export() }
             }
             SettingsRow(title: L("Show Onboarding")) { Button(L("Show")) { OnboardingWindow.show() } }
-            SettingsRow(title: L("Reset NiceDock"), subtitle: L("Restores default settings and profiles.")) {
+            SettingsRow(title: L("Reset Halo Dock"), subtitle: L("Restores default settings and profiles.")) {
                 Button(L("Reset…"), role: .destructive) { confirmReset() }
             }
         }
@@ -72,7 +65,7 @@ struct AppearancePane: View {
         PaneHeader(pane: .appearance, subtitle: L("Scale, density, colours and surfaces of the Dock."))
         DockPreview().padding(.bottom, 20)
 
-        SettingsGroup(title: L("App appearance"), footer: L("Affects NiceDock windows. Dock Style controls the Dock bar separately.")) {
+        SettingsGroup(title: L("App appearance"), footer: L("Affects Halo Dock windows. Dock Style controls the Dock bar separately.")) {
             SettingsRow(title: L("Theme")) {
                 Picker("", selection: setting(\.appTheme)) { ForEach(AppTheme.allCases) { Text($0.title).tag($0) } }
                     .pickerStyle(.segmented).labelsHidden().frame(width: 220)
@@ -120,11 +113,6 @@ struct AppearancePane: View {
                 Picker("", selection: setting(\.iconStyle)) { ForEach(AppIconStyle.allCases) { Text($0.title).tag($0) } }
                     .labelsHidden().frame(width: 160)
             }
-        }
-
-        SettingsGroup(title: L("Performance"), footer: L("Reduce transparency replaces glass blur with solid fills — much lighter on the GPU with several displays. Enabled automatically when macOS Reduce Transparency is on.")) {
-            ToggleRow(title: L("Reduce transparency"), isOn: setting(\.reduceTransparency))
-            ToggleRow(title: L("Animations"), isOn: setting(\.animations))
         }
     }
 }
@@ -229,7 +217,7 @@ struct LayoutPane: View {
 
     var body: some View {
         let s = store.settings
-        PaneHeader(pane: .layout, subtitle: L("Where NiceDock sits and how it works with the macOS Dock."))
+        PaneHeader(pane: .layout, subtitle: L("Where Halo Dock sits and how it works with the macOS Dock."))
         SettingsGroup(title: L("Layout scenario")) {
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
                 ForEach(LayoutScenario.allCases) { sc in ScenarioCard(scenario: sc, selected: s.scenario == sc) { store.settings.scenario = sc } }
@@ -278,7 +266,7 @@ struct LayoutPane: View {
         }
 
         if s.scenario.isReveal || s.scenario == .swapBottom {
-            SettingsGroup(title: L("Reveal"), footer: L("If the macOS Dock also auto-hides at the bottom edge, a trigger area of 20–40 px keeps NiceDock's zone above the macOS Dock's.")) {
+            SettingsGroup(title: L("Reveal"), footer: L("If the macOS Dock also auto-hides at the bottom edge, a trigger area of 20–40 px keeps Halo Dock's zone above the macOS Dock's.")) {
                 SliderRow(title: L("Show Delay"), value: setting(\.showDelay), range: 0...2, step: 0.05) { Fmt.number($0, decimals: 2) + " " + L("s") }
                 SliderRow(title: L("Hide Delay"), value: setting(\.hideDelay), range: 0...3, step: 0.05) { Fmt.number($0, decimals: 2) + " " + L("s") }
                 SliderRow(title: L("Trigger Area Size"), value: setting(\.triggerSize), range: 1...60, step: 1) { Fmt.int(Int($0)) + " " + L("px") }
@@ -447,9 +435,9 @@ struct ScreensPane: View {
         let s = store.settings
         let connected = Set(NSScreen.screens.map(DockController.stableID))
         let displays = s.displays.sorted { (connected.contains($0.id) ? 0 : 1, 0) < (connected.contains($1.id) ? 0 : 1, 0) }
-        PaneHeader(pane: .screens, subtitle: L("Choose which displays host NiceDock. Disconnected displays are remembered."))
+        PaneHeader(pane: .screens, subtitle: L("Choose which displays host Halo Dock. Disconnected displays are remembered."))
         SettingsGroup {
-            SettingsRow(title: L("Show NiceDock on")) {
+            SettingsRow(title: L("Show Halo Dock on")) {
                 Picker("", selection: setting(\.screensMode)) { ForEach(ScreensMode.allCases) { Text($0.title).tag($0) } }
                     .pickerStyle(.segmented).labelsHidden().frame(width: 330)
             }
@@ -497,9 +485,9 @@ struct ScreensPane: View {
 
     private func footer(_ mode: ScreensMode) -> String {
         switch mode {
-        case .one: return L("If the preferred display is disconnected, NiceDock moves to the built-in display and returns when it comes back.")
-        case .attached: return L("The highest attached display in the list wins. If none is connected, NiceDock stays hidden.")
-        case .all: return L("A copy of NiceDock appears on every connected display with the same profile.")
+        case .one: return L("If the preferred display is disconnected, Halo Dock moves to the built-in display and returns when it comes back.")
+        case .attached: return L("The highest attached display in the list wins. If none is connected, Halo Dock stays hidden.")
+        case .all: return L("A copy of Halo Dock appears on every connected display with the same profile.")
         }
     }
 
@@ -553,12 +541,7 @@ struct DockPane: View {
             }
             if AppStore.shared.settings.runningApps != .hidden {
                 ToggleRow(title: L("Only apps on this display"), subtitle: L("Each monitor shows only its own visible app windows."), isOn: setting(\.runningAppsPerMonitor))
-                SettingsRow(title: L("Display")) {
-                    Picker("", selection: setting(\.runningAppsCollapsed)) {
-                        Text(L("Show all")).tag(false)
-                        Text(L("Collapsed")).tag(true)
-                    }.pickerStyle(.segmented).labelsHidden().frame(width: 200)
-                }
+                ToggleRow(title: L("Collapse Running Apps"), isOn: setting(\.runningAppsCollapsed))
             }
             ToggleRow(title: L("Show running indicators"), isOn: setting(\.showRunningIndicators))
         }
@@ -567,7 +550,6 @@ struct DockPane: View {
         }
         SettingsGroup(title: L("Dragging"), footer: L("With the option off, a plain drag across the Dock switches profiles and ⌘-drag moves any item.")) {
             ToggleRow(title: L("Drag apps to rearrange"), subtitle: L("Move app and folder icons with a plain drag, like the macOS Dock."), isOn: setting(\.dragAppsToRearrange))
-            ToggleRow(title: L("Drag to switch profiles"), isOn: setting(\.dragToSwitchProfiles))
         }
     }
 }
@@ -754,8 +736,11 @@ struct LanguagePane: View {
             SettingsRow(title: L("Time format")) {
                 Picker("", selection: setting(\.clockStyle)) { ForEach(ClockStyle.allCases) { Text($0.title).tag($0) } }.pickerStyle(.segmented).labelsHidden().frame(width: 240)
             }
+            SettingsRow(title: L("Temperature unit")) {
+                Picker("", selection: setting(\.temperatureUnit)) { ForEach(TemperatureUnit.allCases) { Text($0.title).tag($0) } }.labelsHidden().frame(width: 200)
+            }
         }
-        SettingsGroup(title: L("Typeface"), footer: L("Estedad is an open-source Persian typeface (SIL Open Font License) bundled with NiceDock.")) {
+        SettingsGroup(title: L("Typeface"), footer: L("Estedad is an open-source Persian typeface (SIL Open Font License) bundled with Halo Dock.")) {
             ToggleRow(title: L("Use Estedad for Persian and Arabic"), isOn: setting(\.useEstedad))
         }
     }
@@ -792,7 +777,7 @@ struct PerformancePane: View {
     private var store: AppStore { .shared }
 
     var body: some View {
-        PaneHeader(pane: .performance, subtitle: L("NiceDock samples only what visible widgets need and pauses everything else."))
+        PaneHeader(pane: .performance, subtitle: L("Halo Dock samples only what visible widgets need and pauses everything else."))
         HStack(spacing: 12) {
             StatCard(title: L("Memory"), value: Fmt.number(footprint, decimals: 1) + " " + L("MB"), symbol: "memorychip", tint: .cdBlue)
             StatCard(title: L("CPU"), value: Fmt.number(cpu * 100, decimals: 1) + Fmt.digits("%"), symbol: "cpu", tint: .cdGreen)
@@ -805,10 +790,10 @@ struct PerformancePane: View {
         }
         SettingsGroup(title: L("Sampling")) {
             SliderRow(title: L("System stats interval"), value: setting(\.systemSampleInterval), range: 1...10, step: 1) { L("%@ s", Fmt.int(Int($0))) }
-            ToggleRow(title: L("Pause widgets while NiceDock is hidden"), isOn: setting(\.pauseWhenHidden))
+            ToggleRow(title: L("Pause widgets while Halo Dock is hidden"), isOn: setting(\.pauseWhenHidden))
         }
-        SettingsGroup(title: L("Rendering")) {
-            ToggleRow(title: L("Reduce transparency"), subtitle: L("Solid fills instead of live blur."), isOn: setting(\.reduceTransparency))
+        SettingsGroup(title: L("Rendering"), footer: L("Reduce transparency replaces glass blur with solid fills — much lighter on the GPU with several displays. Enabled automatically when macOS Reduce Transparency is on.")) {
+            ToggleRow(title: L("Reduce transparency"), isOn: setting(\.reduceTransparency))
             ToggleRow(title: L("Animations"), isOn: setting(\.animations))
         }
         SettingsGroup(title: L("Caches")) {

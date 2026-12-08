@@ -30,6 +30,10 @@ final class UtilTerminalSession: Identifiable, LocalProcessTerminalViewDelegate 
         env.append("PATH=\(ProcessInfo.processInfo.environment["PATH"] ?? "/usr/bin:/bin:/usr/sbin:/sbin")")
         view.startProcess(executable: shell, environment: env, execName: "-" + (shell as NSString).lastPathComponent,
                           currentDirectory: NSHomeDirectory())
+        // SwiftTerm owns an NSScroller internally; hide it after setup so scrolling still works with the wheel.
+        DispatchQueue.main.async { [weak view] in
+            view?.subviews.compactMap { $0 as? NSScroller }.forEach { $0.isHidden = true }
+        }
     }
 
     /// The last non-empty visible lines with the shell's colours, oldest first — what the Dock tile shows.

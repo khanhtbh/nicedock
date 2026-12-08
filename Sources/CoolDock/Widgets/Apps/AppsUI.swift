@@ -11,6 +11,8 @@ struct AppsBareSlot<Content: View>: View {
     @Environment(\.dockSide) private var side
     @Environment(\.layoutDirection) private var direction
     var dot = false
+    /// Running with a window open: the dot stretches into a pill along the Dock edge.
+    var pill = false
     var targeted = false
     @ViewBuilder var content: () -> Content
 
@@ -22,10 +24,12 @@ struct AppsBareSlot<Content: View>: View {
             .frame(width: m.u(62), height: m.tileHeight)
             .overlay(alignment: dotAlignment) {
                 if dot {
-                    Circle()
+                    let long = m.u(pill ? 10 : 4)
+                    Capsule()
                         .fill(p.primary.opacity(0.75))
-                        .frame(width: m.u(4), height: m.u(4))
+                        .frame(width: side.isVertical ? m.u(4) : long, height: side.isVertical ? long : m.u(4))
                         .offset(dotOffset)
+                        .animation(.spring(response: 0.25, dampingFraction: 0.8), value: pill)
                 }
             }
             .contentShape(Rectangle())
@@ -314,7 +318,7 @@ struct AppsPanelMessage: View {
     /// Shown when Files & Folders privacy blocks a read, with a shortcut to the right Settings pane.
     static var denied: some View {
         VStack(spacing: 10) {
-            AppsPanelMessage(symbol: "lock.fill", text: L("NiceDock can’t read this folder. Allow access in Privacy & Security → Files & Folders."), height: 0)
+            AppsPanelMessage(symbol: "lock.fill", text: L("Halo Dock can’t read this folder. Allow access in Privacy & Security → Files & Folders."), height: 0)
                 .frame(maxWidth: 300)
             AppsPanelButton(symbol: "hand.raised", title: L("Privacy Settings…")) {
                 Open.url("x-apple.systempreferences:com.apple.preference.security?Privacy_FilesAndFolders")

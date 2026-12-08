@@ -103,7 +103,9 @@ struct WidgetsPane: View {
                 .onMove { from, to in store.updateActive { $0.widgets.move(fromOffsets: from, toOffset: to) } }
             }
             .listStyle(.inset(alternatesRowBackgrounds: true))
-            .frame(minHeight: CGFloat(min(profile.widgets.count, 9)) * 44 + 12)
+            // Full height, no inner scroll: the pane itself scrolls.
+            .scrollDisabled(true)
+            .frame(height: CGFloat(profile.widgets.count) * 45 + 12)
             .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Color.primary.opacity(0.08)))
         }
@@ -166,7 +168,7 @@ struct PrivacyPane: View {
     private var store: AppStore { .shared }
 
     var body: some View {
-        PaneHeader(pane: .privacy, subtitle: L("NiceDock is local-first. It only asks for a permission when a widget needs it."))
+        PaneHeader(pane: .privacy, subtitle: L("Halo Dock is local-first. It only asks for a permission when a widget needs it."))
         SettingsGroup(title: L("Permissions")) {
             PermissionRow(title: L("Calendars"), detail: L("Events, agendas and meetings"), symbol: "calendar", tint: .cdRed,
                           status: Self.ekStatus(.event)) { Task { await CalendarService.shared.requestEvents(); refresh += 1 } }

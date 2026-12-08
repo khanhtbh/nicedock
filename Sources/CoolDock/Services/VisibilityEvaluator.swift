@@ -99,6 +99,8 @@ final class RunningApps {
     private(set) var frontmost: pid_t = 0
     /// Display id (`DockController.stableID`) → apps with a normal window on it. Read by "Only apps on this display".
     private(set) var windowPIDs: [String: Set<pid_t>] = [:]
+    /// Apps with a normal on-screen window on any display; drives the pill-vs-dot running indicator.
+    var withWindows: Set<pid_t> { windowPIDs.values.reduce(into: []) { $0.formUnion($1) } }
     @ObservationIgnored private var poll: Timer?
 
     init() {
@@ -113,17 +115,17 @@ final class RunningApps {
         // (WindowEventHub) would make it instant but need Accessibility; add them if 0.5 s feels slow.
         poll = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { _ in
             MainActor.assumeIsolated {
-                guard AppStore.shared.settings.runningApps != .hidden else { return }
+                let s = AppStore.shared.settings
+                guard s.runningApps != .hidden || s.showRunningIndicators else { return }
                 RunningApps.shared.tick()
             }
         }
     }
 
-    /// Refreshes the app list and, with "Only apps on this display", the window map. Assigns only on change,
+    /// Refreshes the app list and the window map. Assigns only on change,
     /// so the Dock redraws only when something visible changed.
     func tick() {
         reload()
-        guard AppStore.shared.settings.runningAppsPerMonitor else { return }
         let infos = (CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]]) ?? []
         let screens = NSScreen.screens.map { (id: DockController.stableID($0), frame: $0.frame) }
         let map = Self.pidsByScreen(infos, screens: screens, primaryHeight: NSScreen.screens.first?.frame.maxY ?? 0)

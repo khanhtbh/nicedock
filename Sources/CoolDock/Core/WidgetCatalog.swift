@@ -313,7 +313,7 @@ enum WidgetCatalog {
         case .calculator:
             return WidgetSpec(category: .utilities, title: "Calculator", summary: "Type math, get answers.", symbol: "plus.forwardslash.minus", width: 183)
         case .terminal:
-            return WidgetSpec(category: .utilities, title: "Terminal", summary: "Shell sessions in tabs, live in the Dock.", symbol: "terminal", width: 266)
+            return WidgetSpec(category: .utilities, title: "Terminal", summary: "Shell sessions in tabs, live in the Dock.", symbol: "terminal", width: 150)
         case .separator:
             return WidgetSpec(category: .utilities, title: "Separator", summary: "A thin divider.", symbol: "line.diagonal", width: 9, bare: true)
         case .space:

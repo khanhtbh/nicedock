@@ -85,7 +85,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
             profiles.submenu = pm
             menu.addItem(profiles)
         }
-        menu.addItem(action(store.dockHidden ? L("Show NiceDock") : L("Hide NiceDock"), #selector(toggleDock)))
+        menu.addItem(action(store.dockHidden ? L("Show Halo Dock") : L("Hide Halo Dock"), #selector(toggleDock)))
         menu.addItem(.separator())
 
         let help = NSMenuItem(title: L("Help"), action: nil, keyEquivalent: "")
@@ -100,7 +100,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         // update.target = AppUpdater.shared
         // menu.addItem(update)
         menu.addItem(.separator())
-        menu.addItem(action(L("Quit NiceDock"), #selector(quit), key: "q"))
+        menu.addItem(action(L("Quit Halo Dock"), #selector(quit), key: "q"))
     }
 
     private func action(_ title: String, _ sel: Selector, key: String = "") -> NSMenuItem {

@@ -58,9 +58,12 @@ struct AppsAppTile: View {
             .buttonStyle(PressableStyle())
             .help(L("Choose an app"))
         } else {
-            let running = AppsLaunch.running(path) != nil
+            let app = AppsLaunch.running(path)
+            let running = app != nil
             Button { AppsLaunch.open(path) } label: {
-                AppsBareSlot(dot: running && settings.showRunningIndicators, targeted: targeted) {
+                AppsBareSlot(dot: running && settings.showRunningIndicators,
+                             pill: app.map { RunningApps.shared.withWindows.contains($0.processIdentifier) } ?? false,
+                             targeted: targeted) {
                     AppIcon(path: path, size: 54).appsIconStyle()
                         .appsBadge(running ? AppsDockBadges.shared.badge(path) : nil)
                 }
@@ -343,8 +346,11 @@ struct AppsRunningAppsTile: View {
         let settings = AppStore.shared.settings
         let running = RunningApps.shared
         let pinned = Set(AppStore.shared.activeProfile.widgets.filter { $0.kind == .app }.compactMap { AppsLaunch.bundleID($0.string("path")) })
+        // Apps with no on-screen window (minimized, windowless, hidden, other Space) belong to no display: show them on all.
+        let withWindows = running.withWindows
         let visibleApps = settings.runningAppsPerMonitor
-            ? running.apps.filter { running.windowPIDs[screenID]?.contains($0.processIdentifier) == true } : running.apps
+            ? running.apps.filter { running.windowPIDs[screenID]?.contains($0.processIdentifier) == true || !withWindows.contains($0.processIdentifier) }
+            : running.apps
         let apps = AppsRunningOrder.sorted(visibleApps.filter { app in app.bundleIdentifier.map { !pinned.contains($0) } ?? true },
                                            key: AppsRunningOrder.key, order: settings.runningAppsOrder ?? [])
         if settings.runningAppsCollapsed {
@@ -368,7 +374,8 @@ struct AppsRunningAppsTile: View {
                 ForEach(apps, id: \.processIdentifier) { app in
                     let lifted = dragging == app.processIdentifier
                     Button { if !suppressTap { AppsLaunch.activate(app) } } label: {
-                        AppsBareSlot(dot: settings.showRunningIndicators) {
+                        AppsBareSlot(dot: settings.showRunningIndicators,
+                                     pill: running.withWindows.contains(app.processIdentifier)) {
                             AppsRunningIcon(app: app, size: 54)
                                 .appsIconStyle()
                                 .opacity(app.isHidden ? 0.55 : 1)

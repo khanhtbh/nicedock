@@ -10,8 +10,8 @@ struct AIAssistantGroup: View {
     var body: some View {
         let s = store.settings
         SettingsGroup(title: L("AI Assistant"),
-                      footer: L("Claude, Codex, Cursor, VS Code and other MCP clients can read and configure NiceDock, from dock style to widget settings, and paint a wallpaper by mood, season or weather. API tokens and other secrets are never shared.")) {
-            ToggleRow(title: L("Enable AI Assistant"), subtitle: L("Lets assistants on this Mac read your Dock setup through NiceDock's MCP server."),
+                      footer: L("Claude, Codex, Cursor, VS Code and other MCP clients can read and configure Halo Dock, from dock style to widget settings, and paint a wallpaper by mood, season or weather. API tokens and other secrets are never shared.")) {
+            ToggleRow(title: L("Enable AI Assistant"), subtitle: L("Lets assistants on this Mac read your Dock setup through Halo Dock's MCP server."),
                       isOn: setting(\.assistantEnabled))
             ToggleRow(title: L("Allow Changes"),
                       subtitle: s.assistantEnabled
@@ -24,9 +24,9 @@ struct AIAssistantGroup: View {
         .id(Self.anchor)
 
         SettingsGroup(title: L("Connect an Assistant"),
-                      footer: L("Paste the setup into your assistant, then start a new session. The assistant starts NiceDock's MCP server itself; no network port is opened.")) {
+                      footer: L("Paste the setup into your assistant, then start a new session. The assistant starts Halo Dock's MCP server itself; no network port is opened.")) {
             if AssistantSetup.isTranslocated {
-                Label(L("Move NiceDock to the Applications folder first: macOS is running it from a temporary location."), systemImage: "exclamationmark.triangle.fill")
+                Label(L("Move Halo Dock to the Applications folder first: macOS is running it from a temporary location."), systemImage: "exclamationmark.triangle.fill")
                     .font(.ui(11.5)).foregroundStyle(Color.cdOrange).fixedSize(horizontal: false, vertical: true)
             }
             SetupSnippetRow(product: "Claude Code", detail: L("Run in Terminal:"), snippet: AssistantSetup.claudeCode)

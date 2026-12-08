@@ -30,14 +30,14 @@ enum LayoutScenario: String, Codable, CaseIterable, Identifiable {
     }
     var summary: String {
         switch self {
-        case .swapBottom: return L("NiceDock stays at the bottom; move to the edge and the auto-hiding macOS Dock takes over.")
+        case .swapBottom: return L("Halo Dock stays at the bottom; move to the edge and the auto-hiding macOS Dock takes over.")
         case .revealBottom: return L("Hidden until the pointer reaches the bottom edge, then slides up above the macOS Dock.")
         case .fixed: return L("Always visible at one of twelve screen positions.")
         case .revealTop: return L("Hidden until the pointer reaches the top edge, then reveals below the menu bar.")
         case .revealSide: return L("Hidden until the pointer reaches the left or right edge, then slides in as a column.")
-        case .replaceDock: return L("Hide the macOS Dock while NiceDock runs and keep NiceDock fixed at the bottom or a side.")
-        case .replaceAutoHide: return L("Hide the macOS Dock and reveal NiceDock only at its screen edge.")
-        case .floating: return L("Drag NiceDock anywhere on the selected display.")
+        case .replaceDock: return L("Hide the macOS Dock while Halo Dock runs and keep Halo Dock fixed at the bottom or a side.")
+        case .replaceAutoHide: return L("Hide the macOS Dock and reveal Halo Dock only at its screen edge.")
+        case .floating: return L("Drag Halo Dock anywhere on the selected display.")
         }
     }
     var symbol: String {

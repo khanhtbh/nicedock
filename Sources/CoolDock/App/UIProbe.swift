@@ -445,7 +445,7 @@ extension UIProbe {
         let store = AppStore.shared
         await switchRow(c, L("Show menu bar icon")) { store.settings.showMenuBarIcon }
         for b in [L("Choose Folder…"), L("Export…"), L("Reset…")] { present(c, b) }
-        if let toggle = control(after: L("Launch NiceDock at login"), role: kAXCheckBoxRole) {
+        if let toggle = control(after: L("Launch Halo Dock at login"), role: kAXCheckBoxRole) {
             c.elements.append("\"Launch NiceDock at login\" " + summary(toggle) + " — present, not pressed")
         }
     }
@@ -480,7 +480,7 @@ extension UIProbe {
 
     static func screens(_ c: Case) async {
         let store = AppStore.shared
-        await segment(c, L("Show NiceDock on"), choose: ScreensMode.all.title, { store.settings.screensMode.rawValue }, expect: ScreensMode.all.rawValue)
+        await segment(c, L("Show Halo Dock on"), choose: ScreensMode.all.title, { store.settings.screensMode.rawValue }, expect: ScreensMode.all.rawValue)
     }
 
     static func dockPane(_ c: Case) async {
@@ -559,7 +559,7 @@ extension UIProbe {
     static func performance(_ c: Case) async {
         let store = AppStore.shared
         await sliderRow(c, L("System stats interval")) { store.settings.systemSampleInterval }
-        await switchRow(c, L("Pause widgets while NiceDock is hidden")) { store.settings.pauseWhenHidden }
+        await switchRow(c, L("Pause widgets while Halo Dock is hidden")) { store.settings.pauseWhenHidden }
         present(c, L("Clear Cache"))
     }
 

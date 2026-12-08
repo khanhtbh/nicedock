@@ -225,7 +225,7 @@ final class EncryptedFileCredentialStore: CredentialStore {
     /// Decrypted contents; an absent file is an empty store.
     func load() throws -> [String: String] {
         guard let data = try? Data(contentsOf: fileURL) else {
-            if exists { throw CredentialError.io(L("NiceDock can't read the encrypted credential file.")) }
+            if exists { throw CredentialError.io(L("Halo Dock can't read the encrypted credential file.")) }
             return [:]
         }
         guard let env = try? JSONDecoder().decode(Envelope.self, from: data),

@@ -444,8 +444,8 @@ struct DockContextMenu: View {
             Divider()
             Button(L("Reset Layout")) { DockController.shared.resetLayout() }
         }
-        Button(L("Hide NiceDock")) { DockController.shared.toggleVisibility() }
+        Button(L("Hide Halo Dock")) { DockController.shared.toggleVisibility() }
         Divider()
-        Button(L("Quit NiceDock")) { NSApp.terminate(nil) }
+        Button(L("Quit Halo Dock")) { NSApp.terminate(nil) }
     }
 }

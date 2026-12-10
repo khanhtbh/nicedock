@@ -26,7 +26,9 @@ enum WidgetFactory {
         case .controls, .utilities: UtilityWidgets.view(w)
         case .media, .photos, .mail, .notes, .phone: MediaWidgets.view(w)
         case .stocks, .crypto: FinanceWidgets.view(w)
-        case .finance, .commerce, .analytics, .developer, .social, .ai: ConnectedWidgets.view(w)
+        case .ambient: AmbientWidgets.view(w)
+        case .finance, .commerce, .analytics, .developer, .social, .ai:
+            if w.kind == .terminal { UtilityWidgets.view(w) } else { ConnectedWidgets.view(w) }
         }
     }
 }
@@ -102,7 +104,9 @@ struct WidgetExtraMenu: View {
         case .controls, .utilities: UtilityWidgets.menu(w)
         case .media, .photos, .mail, .notes, .phone: MediaWidgets.menu(w)
         case .stocks, .crypto: FinanceWidgets.menu(w)
-        case .finance, .commerce, .analytics, .developer, .social, .ai: ConnectedWidgets.menu(w)
+        case .ambient: AmbientWidgets.menu(w)
+        case .finance, .commerce, .analytics, .developer, .social, .ai:
+            if w.kind == .terminal { UtilityWidgets.menu(w) } else { ConnectedWidgets.menu(w) }
         }
     }
 }

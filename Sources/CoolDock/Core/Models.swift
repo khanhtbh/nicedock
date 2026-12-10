@@ -64,7 +64,7 @@ struct DockProfile: Codable, Identifiable, Hashable {
 // MARK: - Categories
 
 enum WidgetCategory: String, CaseIterable, Identifiable, Codable {
-    case apps, folders, clocks, calendar, reminders, weather, system, controls, media, photos
+    case apps, folders, clocks, calendar, reminders, weather, system, controls, media, photos, ambient
     case mail, notes, phone, stocks, crypto, finance, commerce, analytics, developer, social, ai, utilities
 
     var id: String { rawValue }
@@ -80,6 +80,7 @@ enum WidgetCategory: String, CaseIterable, Identifiable, Codable {
         case .controls: return L("Controls")
         case .media: return L("Media")
         case .photos: return L("Photos")
+        case .ambient: return L("Ambient")
         case .mail: return L("Mail")
         case .notes: return L("Notes")
         case .phone: return L("Phone")
@@ -106,6 +107,7 @@ enum WidgetCategory: String, CaseIterable, Identifiable, Codable {
         case .controls: return "switch.2"
         case .media: return "play.circle"
         case .photos: return "photo"
+        case .ambient: return "fish"
         case .mail: return "envelope"
         case .notes: return "note.text"
         case .phone: return "person.crop.circle"
@@ -132,6 +134,7 @@ enum WidgetCategory: String, CaseIterable, Identifiable, Codable {
         case .controls: return .cdIndigo
         case .media: return .cdPink
         case .photos: return .cdYellow
+        case .ambient: return .cdMint
         case .mail: return .cdBlue
         case .notes: return .cdYellow
         case .phone: return .cdGreen

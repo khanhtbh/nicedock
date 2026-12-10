@@ -24,7 +24,8 @@ enum WidgetKind: String, Codable, CaseIterable, Identifiable {
     // Media & photos
     case nowPlaying, nowPlayingHero, vinylPlayer, backgroundSounds, youtubeVideo, recentPhoto, wallpaper
     // Mail, notes, phone
-    case mail, mailLatest, notes, quickContacts, contactCard
+    case ocean, skyStrip, aquarium, lavaLamp, lofiWindow
+    case mail, mailLatest, notes, stickyNote, quickContacts, contactCard
     // Stocks & crypto
     case stockQuote, stockChart, stockWatchlist, cryptoQuote, cryptoChart, cryptoWatchlist
     // Finance & commerce
@@ -313,7 +314,7 @@ enum WidgetCatalog {
         case .calculator:
             return WidgetSpec(category: .utilities, title: "Calculator", summary: "Type math, get answers.", symbol: "plus.forwardslash.minus", width: 183)
         case .terminal:
-            return WidgetSpec(category: .utilities, title: "Terminal", summary: "Shell sessions in tabs, live in the Dock.", symbol: "terminal", width: 150)
+            return WidgetSpec(category: .developer, title: "Terminal", summary: "Shell sessions in tabs, live in the Dock.", symbol: "terminal", width: 150)
         case .separator:
             return WidgetSpec(category: .utilities, title: "Separator", summary: "A thin divider.", symbol: "line.diagonal", width: 9, bare: true)
         case .space:
@@ -351,6 +352,29 @@ enum WidgetCatalog {
             return WidgetSpec(category: .mail, title: "Mail", summary: "Unread count and quick compose.", symbol: "envelope", width: 229)
         case .mailLatest:
             return WidgetSpec(category: .mail, title: "Latest Mail", summary: "Newest unread message.", symbol: "envelope.badge", width: 278)
+        case .ocean:
+            return WidgetSpec(category: .ambient, title: "Ocean", summary: "Big ASCII sea creatures drifting by. Click to dive in.", symbol: "water.waves", width: 160,
+                              fields: [ConfigField(key: "creature", title: "Creature", type: .choice([ConfigOption(value: "jellyfish", title: "Jellyfish"), ConfigOption(value: "manta", title: "Manta Ray"), ConfigOption(value: "turtle", title: "Sea Turtle"), ConfigOption(value: "whale", title: "Humpback Whale"), ConfigOption(value: "lionfish", title: "Lionfish")])),
+                                       ConfigField(key: "style", title: "Style", type: .choice([ConfigOption(value: "dots", title: "Dots"), ConfigOption(value: "glyph", title: "Glyphs"), ConfigOption(value: "lit", title: "Lit")])),
+                                       ConfigField(key: "colour", title: "Color", type: .choice([ConfigOption(value: "auto", title: "Creature’s Own"), ConfigOption(value: "pink", title: "Pink"), ConfigOption(value: "teal", title: "Teal"), ConfigOption(value: "blue", title: "Blue"), ConfigOption(value: "violet", title: "Violet"), ConfigOption(value: "amber", title: "Amber"), ConfigOption(value: "coral", title: "Coral"), ConfigOption(value: "slate", title: "Slate")])),
+                                       ConfigField(key: "background", title: "Background", type: .choice([ConfigOption(value: "night", title: "Night"), ConfigOption(value: "ocean", title: "Ocean"), ConfigOption(value: "black", title: "Black"), ConfigOption(value: "paper", title: "Paper"), ConfigOption(value: "sand", title: "Sand")]))],
+                              defaults: ["creature": "jellyfish", "style": "dots", "colour": "auto", "background": "night"])
+        case .skyStrip:
+            return WidgetSpec(category: .ambient, title: "Sky Strip", summary: "The sky outside: sun, moon, stars and weather.", symbol: "sun.horizon.fill", width: 160,
+                              fields: [cityField])
+        case .aquarium:
+            return WidgetSpec(category: .ambient, title: "Aquarium", summary: "Fish that swim faster while your Mac is busy.", symbol: "fish.fill", width: 140)
+        case .lavaLamp:
+            return WidgetSpec(category: .ambient, title: "Lava Lamp", summary: "Slow, glowing wax blobs.", symbol: "lamp.table.fill", width: 64,
+                              fields: [ConfigField(key: "color", title: "Wax Color", type: .color)], defaults: ["color": "#FF5E3A"])
+        case .lofiWindow:
+            return WidgetSpec(category: .ambient, title: "Lofi Window", summary: "A cozy room whose window shows the real sky.", symbol: "window.casement", width: 120,
+                              fields: [cityField])
+        case .stickyNote:
+            return WidgetSpec(category: .notes, title: "Sticky Note", summary: "A handwritten note. Click to write on the full page.", symbol: "note", width: 140,
+                              fields: [ConfigField(key: "color", title: "Paper", type: .choice([ConfigOption(value: "yellow", title: "Yellow"), ConfigOption(value: "pink", title: "Pink"), ConfigOption(value: "blue", title: "Blue"), ConfigOption(value: "green", title: "Green")])),
+                                       ConfigField(key: "page", title: "Page", type: .choice([ConfigOption(value: "lined", title: "Lines"), ConfigOption(value: "dotted", title: "Dots"), ConfigOption(value: "blank", title: "Blank")]))],
+                              defaults: ["color": "yellow", "page": "lined"])
         case .notes:
             return WidgetSpec(category: .notes, title: "Notes", summary: "Latest note and quick capture.", symbol: "note.text", width: 225)
         case .quickContacts:

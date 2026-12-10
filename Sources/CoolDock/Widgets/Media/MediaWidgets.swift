@@ -17,6 +17,7 @@ enum MediaWidgets {
         case .mail: MediaMailTile(w: w)
         case .mailLatest: MediaMailLatestTile(w: w)
         case .notes: MediaNotesTile(w: w)
+        case .stickyNote: AmbientStickyTile(w: w)
         case .quickContacts: MediaContactsTile(w: w)
         case .contactCard: MediaContactCardTile(w: w)
         default: Tile(width: w.kind.spec.width) { Text(w.kind.spec.localizedTitle).dock(11) }

@@ -402,9 +402,13 @@ enum IconCache {
 
     static func icon(path: String, size: CGFloat) -> NSImage {
         let px = Int(size * 2)
-        let key = "\(path)#\(px)" as NSString
+        let full = (path as NSString).expandingTildeInPath
+        // ctime changes when an app swaps its custom bundle icon (e.g. Ghostty `macos-icon` via NSWorkspace.setIcon) or is updated.
+        var st = stat()
+        let ctime = stat(full, &st) == 0 ? "\(st.st_ctimespec.tv_sec).\(st.st_ctimespec.tv_nsec)" : ""
+        let key = "\(path)#\(px)#\(ctime)" as NSString
         if let hit = cache.object(forKey: key) { return hit }
-        let src = NSWorkspace.shared.icon(forFile: (path as NSString).expandingTildeInPath)
+        let src = NSWorkspace.shared.icon(forFile: full)
         let img = NSImage(size: NSSize(width: size, height: size))
         img.addRepresentation(src.bestRepresentation(for: NSRect(x: 0, y: 0, width: px, height: px), context: nil, hints: nil) ?? src.representations.first ?? NSBitmapImageRep())
         cache.setObject(img, forKey: key)

@@ -9,6 +9,7 @@ enum MediaWidgets {
         switch w.kind {
         case .nowPlaying: MediaNowPlayingTile(w: w)
         case .nowPlayingHero: MediaNowPlayingHeroTile(w: w)
+        case .vinylPlayer: MediaVinylTile(w: w)
         case .backgroundSounds: MediaSoundsTile(w: w)
         case .youtubeVideo: MediaYouTubeTile(w: w)
         case .recentPhoto: MediaRecentPhotoTile(w: w)
@@ -25,7 +26,7 @@ enum MediaWidgets {
     @MainActor @ViewBuilder
     static func menu(_ w: WidgetInstance) -> some View {
         switch w.kind {
-        case .nowPlaying, .nowPlayingHero:
+        case .nowPlaying, .nowPlayingHero, .vinylPlayer:
             let np = NowPlayingService.shared
             if np.hasTrack {
                 Button(np.isPlaying ? L("Pause") : L("Play")) { np.playPause() }

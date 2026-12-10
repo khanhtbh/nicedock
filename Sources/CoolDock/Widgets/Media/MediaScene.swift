@@ -24,7 +24,7 @@ enum MediaScene {
 
     static func prepare(_ kind: WidgetKind, _ variant: String?) -> [String: String]? {
         switch kind {
-        case .nowPlaying, .nowPlayingHero:
+        case .nowPlaying, .nowPlayingHero, .vinylPlayer:
             track = Track(name: "Evil Ways (feat. J. Cole)", artist: "Drake", artwork: ReferenceScene.asset("frame-nowplaying-artwork.png"),
                           isPlaying: false, duration: 254, position: 3, titleScroll: kind == .nowPlaying ? 38.25 : 0)
             return [:]

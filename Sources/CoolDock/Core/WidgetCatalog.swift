@@ -22,7 +22,7 @@ enum WidgetKind: String, Codable, CaseIterable, Identifiable {
     case audioControls, appVolume, quickToggles, windowManager, clipboard, screenshots, recentScreenshots, voiceMemo, emoji
     case colorPicker, converter, calculator, terminal, separator, space
     // Media & photos
-    case nowPlaying, nowPlayingHero, backgroundSounds, youtubeVideo, recentPhoto, wallpaper
+    case nowPlaying, nowPlayingHero, vinylPlayer, backgroundSounds, youtubeVideo, recentPhoto, wallpaper
     // Mail, notes, phone
     case mail, mailLatest, notes, quickContacts, contactCard
     // Stocks & crypto
@@ -326,6 +326,8 @@ enum WidgetCatalog {
             return WidgetSpec(category: .media, title: "Now Playing", summary: "Music and Spotify controls.", symbol: "music.note", width: 241, visibility: [.whilePlaying])
         case .nowPlayingHero:
             return WidgetSpec(category: .media, title: "Now Playing (Large)", summary: "Large artwork with controls.", symbol: "play.square", width: 232, visibility: [.whilePlaying])
+        case .vinylPlayer:
+            return WidgetSpec(category: .media, title: "Vinyl Player", summary: "A spinning record with the album art.", symbol: "record.circle", width: 120, visibility: [.whilePlaying])
         case .backgroundSounds:
             return WidgetSpec(category: .media, title: "Background Sounds", summary: "Rain, ocean and noise to focus.", symbol: "waveform", width: 64,
                               fields: [ConfigField(key: "sound", title: "Sound", type: .choice([

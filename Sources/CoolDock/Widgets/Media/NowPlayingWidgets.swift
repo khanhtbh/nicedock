@@ -105,6 +105,128 @@ struct MediaNowPlayingHeroTile: View {
     }
 }
 
+// MARK: - Vinyl Player (120 pt): record with the album art as its label, bottom third cut off;
+// a tonearm on the right rests on the record while playing and swings off when paused.
+
+struct MediaVinylTile: View {
+    let w: WidgetInstance
+    @Environment(\.metrics) private var m
+
+    var body: some View {
+        let track = MediaTrack.current
+        let playing = track?.isPlaying == true
+        let disc: CGFloat = 87  // top 4 pt inset + 2/3 of 87 = the 62 pt tile
+        Tile(width: w.kind.spec.width) {
+            // Overlay so the 87 pt disc doesn't size the 62 pt tile; it just gets clipped.
+            Color.clear.overlay(alignment: .topLeading) { ZStack(alignment: .topLeading) {
+                TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !playing)) { ctx in
+                    // 33⅓ rpm = 200°/s, driven by the track position so pausing freezes it in place.
+                    MediaVinylDisc(art: track?.artwork, size: disc, angle: (track?.position(ctx.date) ?? 0) * 200)
+                }
+                .onTapGesture { if track == nil { Open.bundle("com.apple.Music") } else { NowPlayingService.shared.openPlayer() } }
+                .help(track.map { $0.artist.isEmpty ? $0.title : "\($0.title) — \($0.artist)" } ?? L("Nothing playing"))
+                .offset(x: m.u(8), y: m.u(4))
+                // Arm rest post, under the tube while paused.
+                Circle().fill(Color(white: 0.18)).overlay(Circle().strokeBorder(Color(white: 0.65), lineWidth: m.u(0.75)))
+                    .frame(width: m.u(5), height: m.u(5))
+                    .offset(x: m.u(108), y: m.u(41.5))
+                // Pivot at (108, 14): on the record the stylus lands ~27 pt from the disc centre (51.5, 47.5), past the label.
+                MediaTonearm(playing: playing)
+                    .offset(x: m.u(108 - MediaTonearm.pivot.x), y: m.u(14 - MediaTonearm.pivot.y))
+                    .onTapGesture { if track == nil { Open.bundle("com.apple.Music") } else { NowPlayingService.shared.playPause() } }
+                    .help(track.map { $0.isPlaying ? L("Pause") : L("Play") } ?? L("Open Music"))
+                    .accessibilityAddTraits(.isButton)
+                    .accessibilityLabel(playing ? L("Pause") : L("Play"))
+            } }
+        }
+        .onAppear { if !MediaEnv.isRender { NowPlayingService.shared.start() } }
+    }
+}
+
+/// Tonearm hanging down from its pivot: counterweight above, brushed tube with an end bend, angled headshell with
+/// cartridge and finger lift. Rotates clockwise onto the record while playing. Drawn in 18×60 pt units.
+private struct MediaTonearm: View {
+    static let pivot = CGPoint(x: 9, y: 14)
+    static let size = CGSize(width: 18, height: 60)
+    @Environment(\.metrics) private var m
+    var playing: Bool
+
+    var body: some View {
+        Canvas { ctx, size in
+            ctx.scaleBy(x: size.width / Self.size.width, y: size.height / Self.size.height)
+            let metal = Gradient(colors: [Color(white: 0.5), Color(white: 0.96), Color(white: 0.68)])
+            func across(_ x0: CGFloat, _ x1: CGFloat) -> GraphicsContext.Shading {
+                .linearGradient(metal, startPoint: CGPoint(x: x0, y: 0), endPoint: CGPoint(x: x1, y: 0))
+            }
+            // Base plinth
+            let base = Path(ellipseIn: CGRect(x: 2, y: 7, width: 14, height: 14))
+            ctx.fill(base, with: .radialGradient(Gradient(colors: [Color(white: 0.48), Color(white: 0.2)]),
+                                                 center: CGPoint(x: 7.5, y: 12), startRadius: 0, endRadius: 9))
+            ctx.stroke(base, with: .color(.white.opacity(0.18)), lineWidth: 0.5)
+            // Tube, with the classic bend before the headshell
+            var tube = Path()
+            tube.move(to: CGPoint(x: 9, y: 6))
+            tube.addLine(to: CGPoint(x: 9, y: 41))
+            tube.addQuadCurve(to: CGPoint(x: 7.2, y: 47.5), control: CGPoint(x: 9, y: 45))
+            ctx.stroke(tube, with: across(7.9, 10.1), style: StrokeStyle(lineWidth: 2.2, lineCap: .round, lineJoin: .round))
+            // Counterweight with a knurl line
+            let cw = CGRect(x: 5.5, y: 0.5, width: 7, height: 8.5)
+            ctx.fill(Path(roundedRect: cw, cornerRadius: 1.6), with: across(cw.minX, cw.maxX))
+            ctx.fill(Path(CGRect(x: cw.minX, y: 3.6, width: cw.width, height: 0.6)), with: .color(.black.opacity(0.22)))
+            // Pivot bearing cap
+            ctx.fill(Path(ellipseIn: CGRect(x: 6, y: 11, width: 6, height: 6)),
+                     with: .radialGradient(Gradient(colors: [.white, Color(white: 0.55)]), center: CGPoint(x: 8, y: 13), startRadius: 0, endRadius: 4))
+            // Headshell, cartridge and finger lift
+            var hs = ctx
+            hs.translateBy(x: 7, y: 51.5)
+            hs.rotate(by: .degrees(12))
+            hs.stroke(Path { $0.move(to: CGPoint(x: 2.5, y: -2.5)); $0.addLine(to: CGPoint(x: 5.5, y: -3.6)) },
+                      with: .color(Color(white: 0.85)), style: StrokeStyle(lineWidth: 0.9, lineCap: .round))
+            hs.fill(Path(roundedRect: CGRect(x: -3, y: -4.5, width: 6, height: 8.5), cornerRadius: 1.2), with: across(-3, 3))
+            hs.fill(Path(roundedRect: CGRect(x: -2.1, y: 0.6, width: 4.2, height: 3.9), cornerRadius: 0.6), with: .color(Color(white: 0.1)))
+        }
+        .frame(width: m.u(Self.size.width), height: m.u(Self.size.height))
+        .shadow(color: .black.opacity(0.4), radius: m.u(1.2), x: m.u(0.5), y: m.u(1.2))
+        .rotationEffect(.degrees(playing ? 45 : -4), anchor: UnitPoint(x: Self.pivot.x / Self.size.width, y: Self.pivot.y / Self.size.height))
+        .animation(.spring(response: 0.7, dampingFraction: 0.85), value: playing)
+        .contentShape(Rectangle())
+    }
+}
+
+/// Black record with fixed grooves and sheen; only the album-art label turns (the rest is rotationally symmetric).
+private struct MediaVinylDisc: View {
+    @Environment(\.metrics) private var m
+    var art: NSImage?
+    var size: CGFloat
+    var angle: Double
+
+    var body: some View {
+        let d = m.u(size)
+        ZStack {
+            Circle().fill(Color(white: 0.08))
+            ForEach(0..<5) { i in
+                Circle().strokeBorder(Color.white.opacity(0.07), lineWidth: 0.5).padding(d * (0.06 + CGFloat(i) * 0.045))
+            }
+            Circle().fill(AngularGradient(colors: [.clear, .white.opacity(0.13), .clear, .clear, .white.opacity(0.13), .clear],
+                                          center: .center, angle: .degrees(-30)))
+            ZStack {
+                if let art {
+                    Image(nsImage: art).resizable().interpolation(.high).aspectRatio(contentMode: .fill)
+                } else {
+                    Color(red: 0.78, green: 0.22, blue: 0.2)  // classic label red; the disc is always black, so no palette colour
+                    Image(systemName: "music.note").font(.system(size: d * 0.14, weight: .semibold)).foregroundStyle(.white.opacity(0.85))
+                }
+            }
+            .frame(width: d * 0.42, height: d * 0.42)
+            .clipShape(Circle())
+            .rotationEffect(.degrees(angle))
+            Circle().fill(Color(white: 0.08)).frame(width: d * 0.035, height: d * 0.035)
+        }
+        .frame(width: d, height: d)
+        .contentShape(Circle())
+    }
+}
+
 // MARK: - Pieces
 
 private struct MediaNothingPlaying: View {

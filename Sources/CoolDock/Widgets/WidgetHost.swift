@@ -77,9 +77,12 @@ struct WidgetMenu: View {
         Divider()
         Button(L("Widgets…")) { WidgetBrowser.show() }
         Button(L("Settings…")) { SettingsWindow.show() }
-        Divider()
-        Button(L("Remove"), role: .destructive) {
-            withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) { store.removeWidget(instance.id) }
+        // App tiles and running apps already offer Keep in Dock / Remove from Dock in their native menu.
+        if ![.app, .runningApps].contains(instance.kind) {
+            Divider()
+            Button(L("Remove"), role: .destructive) {
+                withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) { store.removeWidget(instance.id) }
+            }
         }
     }
 }

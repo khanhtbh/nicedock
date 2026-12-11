@@ -3,6 +3,8 @@ import Foundation
 import Observation
 
 struct WeatherSnapshot: Codable, Equatable {
+var latitude: Double
+var longitude: Double
     struct Hour: Codable, Equatable { var time: Date; var temp: Double; var code: Int; var isDay: Bool; var precipChance: Int }
     struct Day: Codable, Equatable { var date: Date; var high: Double; var low: Double; var code: Int; var sunrise: Date?; var sunset: Date?; var precip: Double }
 
@@ -197,6 +199,8 @@ final class WeatherService: NSObject, CLLocationManagerDelegate {
         guard let obj = root as? [String: Any],
               let cur = obj["current"] as? [String: Any] else { throw Net.HTTPError(status: 0, body: "") }
         let tz = obj["timezone"] as? String ?? TimeZone.current.identifier
+let latitude = (obj["latitude"] as? NSNumber)?.doubleValue ?? 0
+let longitude = (obj["longitude"] as? NSNumber)?.doubleValue ?? 0
         func num(_ d: [String: Any]?, _ k: String) -> Double { (d?[k] as? NSNumber)?.doubleValue ?? 0 }
         func arr(_ d: [String: Any]?, _ k: String) -> [Double] { (d?[k] as? [Any])?.map { ($0 as? NSNumber)?.doubleValue ?? 0 } ?? [] }
 
@@ -217,7 +221,7 @@ final class WeatherService: NSObject, CLLocationManagerDelegate {
                                 sunrise: dRise[safe: i].map { Date(timeIntervalSince1970: $0) }, sunset: dSet[safe: i].map { Date(timeIntervalSince1970: $0) },
                                 precip: dPrec[safe: i] ?? 0)
         }
-        return WeatherSnapshot(place: name, fetched: date, timeZone: tz, temp: num(cur, "temperature_2m"), feelsLike: num(cur, "apparent_temperature"),
+        return WeatherSnapshot(latitude: latitude, longitude: longitude, place: name, fetched: date, timeZone: tz, temp: num(cur, "temperature_2m"), feelsLike: num(cur, "apparent_temperature"),
                                code: Int(num(cur, "weather_code")), isDay: num(cur, "is_day") > 0, humidity: Int(num(cur, "relative_humidity_2m")),
                                windSpeed: num(cur, "wind_speed_10m"), windDirection: num(cur, "wind_direction_10m"), windGusts: num(cur, "wind_gusts_10m"),
                                precipitation: num(cur, "precipitation"), hours: hours, days: days)

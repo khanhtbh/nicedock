@@ -49,7 +49,7 @@ extension WeatherSnapshot {
         let days = (0..<7).map { i in
             WeatherSnapshot.Day(date: start.addingTimeInterval(Double(i) * 86_400), high: 0, low: 0, code: 3, sunrise: nil, sunset: nil, precip: 0)
         }
-        return WeatherSnapshot(place: "———", fetched: .distantPast, timeZone: TimeZone.current.identifier, temp: 0, feelsLike: 0, code: 3,
+        return WeatherSnapshot(latitude: 0, longitude: 0, place: "———", fetched: .distantPast, timeZone: TimeZone.current.identifier, temp: 0, feelsLike: 0, code: 3,
                                isDay: true, humidity: 0, windSpeed: 0, windDirection: 0, windGusts: 0, precipitation: 0, hours: hours, days: days)
     }()
 

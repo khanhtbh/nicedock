@@ -39,7 +39,7 @@ enum WeatherScene {
             let temp = Double(20 - min(i, 8))
             return WeatherSnapshot.Hour(time: time, temp: temp, code: i % 2 == 0 ? 3 : 2, isDay: true, precipChance: 0)
         }
-        let snap = WeatherSnapshot(place: "Location", fetched: ReferenceScene.now, timeZone: TimeZone.current.identifier, temp: 21, feelsLike: 21,
+        let snap = WeatherSnapshot(latitude: 0, longitude: 0, place: "Location", fetched: ReferenceScene.now, timeZone: TimeZone.current.identifier, temp: 21, feelsLike: 21,
                                    code: code, isDay: true, humidity: 60, windSpeed: 18, windDirection: 225, windGusts: 28, precipitation: 0,
                                    hours: hours, days: days)
         WeatherService.shared.setSceneSnapshot(snap)

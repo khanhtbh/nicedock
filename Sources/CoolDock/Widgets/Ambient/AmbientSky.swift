@@ -158,6 +158,8 @@ struct AmbientSkyTile: View {
                 }
             }
         }
+        .contentShape(Rectangle())
+        .onTapGesture { Panels.shared.toggle(w.id) { WeatherPanel(city: city) } }
         .task(id: city) { await WeatherService.shared.keepFresh(city) }
         .help(snap.flatMap { s in
             s.today.flatMap { d in d.sunrise.flatMap { r in d.sunset.map { L("Sunrise %@ · Sunset %@", WeatherFmt.time(r, s.timeZone), WeatherFmt.time($0, s.timeZone)) } } }

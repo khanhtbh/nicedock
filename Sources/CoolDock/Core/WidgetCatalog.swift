@@ -362,7 +362,7 @@ enum WidgetCatalog {
         case .skyStrip:
             return WidgetSpec(category: .ambient, title: "Sky Strip", summary: "The sky outside: sun, moon, stars and weather.", symbol: "sun.horizon.fill", width: 160,
                               fields: [cityField])
-        case .aquarium:
+case .aquarium:
             return WidgetSpec(category: .ambient, title: "Aquarium", summary: "Fish that swim faster while your Mac is busy.", symbol: "fish.fill", width: 140)
         case .lavaLamp:
             return WidgetSpec(category: .ambient, title: "Lava Lamp", summary: "Slow, glowing wax blobs.", symbol: "lamp.table.fill", width: 64,

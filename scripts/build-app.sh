@@ -41,8 +41,10 @@ ditto "$BIN_PATH/Sparkle.framework" "$APP/Contents/Frameworks/Sparkle.framework"
 
 if [ "$CONFIG" = "release" ]; then strip -x "$APP/Contents/MacOS/NiceDock" || true; fi
 # Sign inside out (no --deep, which would drop the Downloader's entitlements): Sparkle's helpers,
-# the framework, the Now Playing helper, then the app.
-SIGN=(codesign --force --sign - --timestamp=none)
+# the framework, the Now Playing helper, then the app. A real identity (stable Team ID) keeps Privacy
+# grants across rebuilds; ad-hoc ("-" here) resets them. ponnytail: use a Developer ID cert when you get one.
+IDENTITY="${IDENTITY:-Apple Development: Khanh Trinh Bao Ha (J5CZP2EPKD)}"
+SIGN=(codesign --force --sign "$IDENTITY" --timestamp=none)
 SPARKLE="$APP/Contents/Frameworks/Sparkle.framework/Versions/B"
 "${SIGN[@]}" "$SPARKLE/XPCServices/Installer.xpc"
 "${SIGN[@]}" --preserve-metadata=entitlements "$SPARKLE/XPCServices/Downloader.xpc"

@@ -220,8 +220,7 @@ struct Settings: Codable, Equatable {
     var widgetSpacing: Double = 6
     var cornerRadius: Double = 11.5
     var overflow: OverflowMode = .adapt
-    var monochrome = false
-    var tileBackgrounds = true
+        var tileBackgrounds = true
     var reduceTransparency = false
     var iconStyle: AppIconStyle = .standard
     var shadow = true

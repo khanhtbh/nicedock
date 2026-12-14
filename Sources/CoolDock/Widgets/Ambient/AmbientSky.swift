@@ -126,7 +126,7 @@ enum AmbientSky {
     }
 }
 
-// MARK: - Sky Strip (160 pt): the sky outside over rolling hills
+// MARK: - Sky Strip (160 pt): flat illustrated weather card — big temperature over a scene that matches the weather
 
 struct AmbientSkyTile: View {
     let w: WidgetInstance
@@ -139,22 +139,30 @@ struct AmbientSkyTile: View {
             TimelineView(.animation(minimumInterval: 1.0 / 15, paused: ReferenceScene.isActive)) { ctx in
                 let date = ReferenceScene.date(ctx.date)
                 let sky = AmbientSky.conditions(city: city, date: date)
-                Canvas { g, size in
-                    let u = m.u(1), horizon = size.height - 11 * u
-                    let pair = AmbientSky.draw(g, in: CGRect(origin: .zero, size: size), horizon: horizon, u: u, t: AmbientWidgets.time(date), sky: sky)
-                    let dark = AmbientSky.darkness(pair)
-                    for k in 0..<2 {
-                        var hill = Path()
-                        hill.move(to: CGPoint(x: 0, y: size.height))
-                        for x in stride(from: 0, through: size.width + 4 * u, by: 4 * u) {
-                            let wave = sin(x / u * (0.045 + 0.02 * CGFloat(k)) + CGFloat(k) * 2) * 3 + 2
-                            hill.addLine(to: CGPoint(x: x, y: horizon + CGFloat(k) * 5 * u - wave * u))
+                Canvas { g, size in AmbientSkyCard.draw(g, size: size, u: m.u(1), t: AmbientWidgets.time(date), sky: sky, label: snap != nil) }
+            }
+            .overlay(alignment: .topLeading) {
+                if let snap {
+                    HStack(alignment: .top, spacing: m.u(4)) {
+                        // Big numeral with a small raised degree sign, as on the reference cards.
+                        HStack(alignment: .top, spacing: m.u(1)) {
+                            Text(verbatim: Fmt.temp(snap.temp).replacingOccurrences(of: "°", with: ""))
+                                .font(.system(size: m.u(27), weight: .heavy).width(.condensed)).monospacedDigit()
+                            Text(verbatim: "°").font(.system(size: m.u(9), weight: .semibold)).padding(.top, m.u(2))
                         }
-                        hill.addLine(to: CGPoint(x: size.width + 4 * u, y: size.height))
-                        hill.closeSubpath()
-                        let land = AmbientSky.RGB(r: 0.24, g: 0.42, b: 0.28).mix(pair.bottom, 0.3).scaled((k == 0 ? 0.8 : 0.55) * (1 - 0.7 * dark))
-                        g.fill(hill, with: .color(land.color))
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text(WeatherCode.title(snap.code)).font(.system(size: m.u(8.5), weight: .semibold))
+                            Text(snap.weatherPlace).font(.system(size: m.u(8), weight: .medium)).opacity(0.85)
+                        }
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                        .padding(.top, m.u(9))
                     }
+                    .foregroundStyle(.white)
+                    .shadow(color: .black.opacity(0.18), radius: m.u(1.5), y: m.u(0.5))
+                    .padding(.leading, m.u(9))
+                    .padding(.top, m.u(5))
+                    .padding(.trailing, m.u(30))  // keep clear of the sun / moon
                 }
             }
         }
@@ -164,6 +172,209 @@ struct AmbientSkyTile: View {
         .help(snap.flatMap { s in
             s.today.flatMap { d in d.sunrise.flatMap { r in d.sunset.map { L("Sunrise %@ · Sunset %@", WeatherFmt.time(r, s.timeZone), WeatherFmt.time($0, s.timeZone)) } } }
         } ?? L("Sky Strip"))
+    }
+}
+
+/// One flat palette per kind of weather (sunny, sunset, clear night, cloudy, haze, rain, thunder, snow), with soft
+/// rolling hills, and the scene's own props: sun, moon and stars, drifting clouds, peaks, rain, snow or lightning.
+enum AmbientSkyCard {
+    typealias RGB = AmbientSky.RGB
+
+    enum Scene: Equatable { case sunny, sunset, night, cloudy, haze, rain, thunder, snow }
+
+    struct Look { var top: RGB; var bottom: RGB; var far: RGB; var near: RGB }
+
+    static func scene(_ sky: AmbientSky.Conditions) -> Scene {
+        let code = sky.code
+        if code >= 95 { return .thunder }
+        if AmbientSky.isSnow(code) { return .snow }
+        if AmbientSky.isRain(code) { return .rain }
+        if code == 45 || code == 48 { return .haze }
+        if code == 3 { return .cloudy }
+        let isDay = sky.now >= sky.rise && sky.now <= sky.set
+        if min(abs(sky.now - sky.rise), abs(sky.now - sky.set)) < 45 * 60 { return .sunset }
+        return isDay ? .sunny : .night
+    }
+
+    static func look(_ s: Scene) -> Look {
+        func c(_ r: Double, _ g: Double, _ b: Double) -> RGB { RGB(r: r, g: g, b: b) }
+        switch s {
+        case .sunny: return Look(top: c(1, 0.6, 0.22), bottom: c(1, 0.8, 0.36), far: c(0.95, 0.62, 0.22), near: c(1, 0.8, 0.3))
+        case .sunset: return Look(top: c(1, 0.5, 0.36), bottom: c(1, 0.66, 0.45), far: c(0.95, 0.4, 0.3), near: c(1, 0.5, 0.36))
+        case .night: return Look(top: c(0.14, 0.32, 0.56), bottom: c(0.27, 0.5, 0.7), far: c(0.15, 0.36, 0.56), near: c(0.22, 0.46, 0.66))
+        case .cloudy: return Look(top: c(0.36, 0.38, 0.42), bottom: c(0.52, 0.54, 0.57), far: c(0.42, 0.44, 0.48), near: c(0.33, 0.35, 0.39))
+        case .haze: return Look(top: c(0.66, 0.7, 0.7), bottom: c(0.86, 0.8, 0.66), far: c(0.76, 0.74, 0.66), near: c(0.82, 0.76, 0.6))
+        case .rain: return Look(top: c(0.2, 0.55, 0.55), bottom: c(0.34, 0.76, 0.6), far: c(0.3, 0.66, 0.58), near: c(0.24, 0.66, 0.5))
+        case .thunder: return Look(top: c(0.36, 0.3, 0.78), bottom: c(0.55, 0.45, 0.95), far: c(0.48, 0.4, 0.88), near: c(0.38, 0.3, 0.8))
+        case .snow: return Look(top: c(0.3, 0.6, 0.95), bottom: c(0.66, 0.84, 1), far: c(0.84, 0.92, 1), near: c(0.97, 0.99, 1))
+        }
+    }
+
+    /// `label`: the temperature text is drawn over the top-left, so the sun / moon fades while passing behind it.
+    static func draw(_ g: GraphicsContext, size: CGSize, u: CGFloat, t: Double, sky: AmbientSky.Conditions, label: Bool = false) {
+        let scene = scene(sky)
+        var look = look(scene)
+        // Bad weather after dark: the same palette, dimmed.
+        let isDay = sky.now >= sky.rise && sky.now <= sky.set
+        if !isDay && scene != .night && scene != .sunset {
+            look = Look(top: look.top.scaled(0.6), bottom: look.bottom.scaled(0.65), far: look.far.scaled(0.62), near: look.near.scaled(0.62))
+        }
+        let W = size.width, H = size.height
+        let horizon = H * 0.66
+        func disc(_ c: CGPoint, _ r: CGFloat) -> Path { Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: 2 * r, height: 2 * r)) }
+
+        g.fill(Path(CGRect(origin: .zero, size: size)), with: .linearGradient(Gradient(colors: [look.top.color, look.bottom.color]),
+                                                                          startPoint: .zero, endPoint: CGPoint(x: 0, y: H)))
+        // Lightning flashes the whole sky for a moment every few seconds.
+        let flash = scene == .thunder ? max(0, 1 - (t.truncatingRemainder(dividingBy: 4.5)) / 0.25) : 0
+        if flash > 0 { g.fill(Path(CGRect(origin: .zero, size: size)), with: .color(.white.opacity(0.25 * flash))) }
+
+        // Stars
+        if scene == .night || scene == .snow && !isDay {
+            for i in 0..<16 {
+                let p = CGPoint(x: W * (0.3 + 0.7 * AmbientWidgets.hash(i)), y: horizon * 0.85 * AmbientWidgets.hash(i + 100))
+                let s = (i % 4 == 0 ? 1.4 : 0.8) * u
+                g.fill(disc(p, s / 2), with: .color(.white.opacity(0.5 + 0.4 * sin(t * 1.7 + Double(i) * 2.1))))
+            }
+        }
+
+        // Sun by day, moon by night, each along its own arc: rising from the hills on the left, setting on the right.
+        let dayLen = sky.set - sky.rise
+        let prog = isDay ? (sky.now - sky.rise) / dayLen
+                         : (sky.now - sky.set + 86400).truncatingRemainder(dividingBy: 86400) / (86400 - dayLen)
+        // Twilight just after sunset / before sunrise: the sun stays half-down on the side it set or will rise.
+        let orb = scene == .sunset && !isDay
+            ? CGPoint(x: W * (sky.now > sky.set ? 0.92 : 0.08), y: horizon + 3 * u)
+            : CGPoint(x: W * (0.08 + 0.84 * prog), y: horizon + 2 * u - horizon * 0.78 * CGFloat(sin(prog * .pi)))
+        // Fade to 30 % inside the text block (≈ the left 70 %, top 44 pt), easing back in over 8 pt outside it.
+        var o = g
+        if label {
+            let outside = max(orb.x - W * 0.7, orb.y - 44 * u)
+            o.opacity = 0.3 + 0.7 * Double(max(0, min(1, outside / (8 * u))))
+        }
+        switch scene {
+        case .sunny:
+            o.fill(disc(orb, 13 * u), with: .radialGradient(Gradient(colors: [.white.opacity(0.55), .white.opacity(0)]), center: orb, startRadius: 4 * u, endRadius: 13 * u))
+            o.fill(disc(orb, 6 * u), with: .color(Color(red: 1, green: 0.98, blue: 0.88)))
+        case .night:
+            o.fill(disc(orb, 10 * u), with: .radialGradient(Gradient(colors: [.white.opacity(0.22), .clear]), center: orb, startRadius: 0, endRadius: 10 * u))
+            // Crescent cut out of the disc, so it fades cleanly (a sky-coloured cover disc would show through).
+            let moon = disc(orb, 5.5 * u).subtracting(disc(CGPoint(x: orb.x + 3 * u, y: orb.y - 2.4 * u), 5 * u))
+            o.fill(moon, with: .color(Color(red: 1, green: 0.98, blue: 0.9)))
+        case .cloudy, .haze:
+            o.fill(disc(orb, 5.5 * u), with: .color(.white.opacity(scene == .haze ? 0.55 : 0.35)))
+        case .sunset:
+            let sun = orb
+            o.fill(disc(sun, 16 * u), with: .radialGradient(Gradient(colors: [Color(red: 1, green: 0.9, blue: 0.6).opacity(0.5), .clear]), center: sun, startRadius: 0, endRadius: 16 * u))
+            o.fill(disc(sun, 8 * u), with: .color(Color(red: 0.98, green: 0.36, blue: 0.26)))
+        default: break
+        }
+
+        // Flat clouds near the sun / moon, swaying gently (kept right of the text)
+        let cloudCount: Int = switch scene {
+        case .sunny: sky.code == 0 ? 0 : 2
+        case .snow, .sunset, .night: sky.code == 0 ? 0 : 1
+        case .cloudy: 2
+        case .rain, .thunder, .haze: 0
+        }
+        for i in 0..<cloudCount {
+            let x = W - (12 + 24 * CGFloat(i)) * u + CGFloat(sin(t * 0.25 + Double(i) * 2)) * 3 * u
+            let y = (19 - 5 * CGFloat(i)) * u
+            let w = (15 - 2 * CGFloat(i)) * u
+            var cloud = Path()
+            cloud.addRoundedRect(in: CGRect(x: x - w / 2, y: y, width: w, height: w * 0.32), cornerSize: CGSize(width: w * 0.16, height: w * 0.16))
+            cloud.addEllipse(in: CGRect(x: x - w * 0.3, y: y - w * 0.2, width: w * 0.4, height: w * 0.4))
+            cloud.addEllipse(in: CGRect(x: x - w * 0.02, y: y - w * 0.3, width: w * 0.46, height: w * 0.46))
+            g.fill(cloud, with: .color(.white.opacity(scene == .cloudy ? 0.4 : 0.9)))
+        }
+
+        // Peaks behind the hills in wet, stormy and hazy weather
+        if [.rain, .thunder, .haze, .cloudy].contains(scene) {
+            for (i, peak) in [(W * 0.55, 20.0), (W * 0.72, 26.0), (W * 0.88, 17.0)].enumerated() {
+                var m = Path()
+                let h = CGFloat(peak.1) * u
+                m.move(to: CGPoint(x: peak.0 - h * 1.1, y: horizon + 4 * u))
+                m.addLine(to: CGPoint(x: peak.0, y: horizon - h + 6 * u))
+                m.addLine(to: CGPoint(x: peak.0 + h * 1.1, y: horizon + 4 * u))
+                m.closeSubpath()
+                g.fill(m, with: .linearGradient(Gradient(colors: [look.far.scaled(1.08 - 0.04 * Double(i)).color, look.far.color.opacity(0.6)]),
+                                                 startPoint: CGPoint(x: peak.0, y: horizon - h), endPoint: CGPoint(x: peak.0, y: horizon + 4 * u)))
+            }
+        }
+
+        // Rolling hills: a far band, then a near one, each lit from above
+        func hill(_ base: CGFloat, amp: CGFloat, freq: CGFloat, phase: CGFloat) -> Path {
+            var p = Path()
+            p.move(to: CGPoint(x: 0, y: H))
+            for x in stride(from: 0, through: W + 4 * u, by: 3 * u) {
+                p.addLine(to: CGPoint(x: x, y: base - amp * sin(x / W * freq + phase)))
+            }
+            p.addLine(to: CGPoint(x: W + 4 * u, y: H))
+            p.closeSubpath()
+            return p
+        }
+        let farHill = hill(horizon, amp: 3 * u, freq: 5, phase: 0.6)
+        g.fill(farHill, with: .linearGradient(Gradient(colors: [look.far.color, look.far.scaled(0.92).color]), startPoint: CGPoint(x: 0, y: horizon - 3 * u), endPoint: CGPoint(x: 0, y: H)))
+        // Tiny farm on the far ridge on fair days and nights: two houses and a turning windmill.
+        if scene == .sunny || scene == .night {
+            let ink = look.far.scaled(0.72).color
+            for hx in [W * 0.3, W * 0.38] {
+                let y = horizon - 3 * u * sin(hx / W * 5 + 0.6)
+                var house = Path()
+                house.addRect(CGRect(x: hx, y: y - 3 * u, width: 3 * u, height: 3 * u))
+                house.move(to: CGPoint(x: hx - 0.5 * u, y: y - 3 * u)); house.addLine(to: CGPoint(x: hx + 1.5 * u, y: y - 5 * u)); house.addLine(to: CGPoint(x: hx + 3.5 * u, y: y - 3 * u))
+                g.fill(house, with: .color(ink))
+                if scene == .night { g.fill(Path(CGRect(x: hx + 1 * u, y: y - 2 * u, width: 1 * u, height: 1 * u)), with: .color(Color(red: 1, green: 0.85, blue: 0.5))) }
+            }
+            let mx = W * 0.8, my = horizon - 3 * u * sin(mx / W * 5 + 0.6)
+            var tower = Path()
+            tower.addLines([CGPoint(x: mx - 1.6 * u, y: my), CGPoint(x: mx - 0.7 * u, y: my - 8 * u), CGPoint(x: mx + 0.7 * u, y: my - 8 * u), CGPoint(x: mx + 1.6 * u, y: my)])
+            tower.closeSubpath()
+            g.fill(tower, with: .color(ink))
+            var blades = g
+            blades.translateBy(x: mx, y: my - 8 * u)
+            blades.rotate(by: .radians(t * 0.8))
+            for k in 0..<4 {
+                var b = blades
+                b.rotate(by: .degrees(Double(k) * 90))
+                b.fill(Path(CGRect(x: -0.4 * u, y: -5 * u, width: 0.8 * u, height: 5 * u)), with: .color(ink))
+            }
+        }
+        let nearHill = hill(horizon + 8 * u, amp: 4 * u, freq: 3.4, phase: 2.2)
+        g.fill(nearHill, with: .linearGradient(Gradient(colors: [look.near.color, look.near.scaled(0.9).color]), startPoint: CGPoint(x: 0, y: horizon + 4 * u), endPoint: CGPoint(x: 0, y: H)))
+        // Soft light along the near ridge
+        g.stroke(hill(horizon + 8 * u, amp: 4 * u, freq: 3.4, phase: 2.2), with: .color(.white.opacity(0.12)), lineWidth: 0.8 * u)
+
+        // Weather on top
+        switch scene {
+        case .rain, .thunder:
+            for i in 0..<26 {
+                let x = W * AmbientWidgets.hash(i + 200)
+                let y = (CGFloat(t) * 60 * u + AmbientWidgets.hash(i + 300) * H).truncatingRemainder(dividingBy: H + 8 * u) - 8 * u
+                var drop = Path()
+                drop.move(to: CGPoint(x: x, y: y)); drop.addLine(to: CGPoint(x: x - 1.6 * u, y: y + 6 * u))
+                g.stroke(drop, with: .color(.white.opacity(0.35)), style: StrokeStyle(lineWidth: 0.6 * u, lineCap: .round))
+            }
+            if scene == .thunder, flash > 0 {
+                var bolt = Path()
+                let bx = W - 26 * u
+                bolt.addLines([CGPoint(x: bx + 4 * u, y: 0), CGPoint(x: bx, y: 12 * u), CGPoint(x: bx + 5 * u, y: 12 * u),
+                               CGPoint(x: bx - 2 * u, y: 32 * u), CGPoint(x: bx + 2 * u, y: 18 * u), CGPoint(x: bx - 3 * u, y: 18 * u), CGPoint(x: bx + 1.5 * u, y: 0)])
+                bolt.closeSubpath()
+                g.fill(bolt, with: .color(.white.opacity(0.9 * flash)))
+            }
+        case .snow:
+            for i in 0..<18 {
+                let y = (CGFloat(t) * 8 * u + AmbientWidgets.hash(i + 300) * H).truncatingRemainder(dividingBy: H)
+                let x = W * AmbientWidgets.hash(i + 200) + CGFloat(sin(t + Double(i))) * 2 * u
+                g.fill(disc(CGPoint(x: x, y: y), (i % 3 == 0 ? 1.1 : 0.7) * u), with: .color(.white.opacity(0.9)))
+            }
+        case .haze:
+            for k in 0..<3 {
+                g.fill(Path(CGRect(x: 0, y: horizon - CGFloat(k) * 6 * u, width: W, height: 3 * u)), with: .color(.white.opacity(0.14)))
+            }
+        default: break
+        }
     }
 }
 

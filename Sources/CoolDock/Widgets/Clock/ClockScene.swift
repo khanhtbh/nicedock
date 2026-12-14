@@ -5,7 +5,7 @@ enum ClockScene {
     @MainActor static func prepare(_ kind: WidgetKind, _ variant: String?) -> [String: String]? {
         let engine = ClockTimerEngine.shared
         switch kind {
-        case .clockDigital, .clockSeconds, .clockDate, .dateTile, .dayDate, .flipClock:
+        case .clockDigital, .clockSeconds, .clockDate, .dateTile, .dateCard, .dayDate, .flipClock:
             // "12:34", "12:34:56", "Sun 14 Jun", "Sunday / June 14".
             ReferenceScene.now = at(2026, 6, 14, 12, 34, 56)
             return [:]

@@ -170,10 +170,13 @@
 "Time Card" = "时间卡片";
 "Date" = "日期";
 "Day & Date" = "星期与日期";
+"Date Card" = "日期卡片";
+"Big day number with weekday, month and place." = "大号日期，附星期、月份和地点。";
 "Date, Time & Weather" = "日期、时间与天气";
 "Flip Clock" = "翻页时钟";
 "Analog Clock" = "指针时钟";
 "Second Hand" = "秒针";
+"Show Seconds" = "显示秒";
 "Analog Clock (Light)" = "指针时钟（浅色）";
 "World Clock" = "世界时钟";
 "Time Zone" = "时区";
@@ -496,10 +499,7 @@
 "Square" = "方角";
 "Round" = "圆角";
 "When widgets don't fit" = "小组件放不下时";
-"Widget presentation" = "小组件呈现";
-"Widget Colors" = "小组件颜色";
-"Monochrome removes accent colours from charts, controls and chrome." = "单色模式会移除图表、控件和界面框架中的强调色。";
-"Colorful" = "彩色";
+"Effects & icons" = "效果与图标";
 "Tile backgrounds & borders" = "磁贴背景与边框";
 "Frosted fills and outlines around each widget." = "每个小组件周围的磨砂填充和轮廓。";
 "Dock shadow" = "程序坞阴影";

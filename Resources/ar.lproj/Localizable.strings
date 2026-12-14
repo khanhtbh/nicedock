@@ -170,10 +170,13 @@
 "Time Card" = "بطاقة الوقت";
 "Date" = "التاريخ";
 "Day & Date" = "اليوم والتاريخ";
+"Date Card" = "بطاقة التاريخ";
+"Big day number with weekday, month and place." = "رقم اليوم كبيرًا مع اليوم والشهر والمكان.";
 "Date, Time & Weather" = "التاريخ والوقت والطقس";
 "Flip Clock" = "ساعة قلّابة";
 "Analog Clock" = "ساعة تناظرية";
 "Second Hand" = "عقرب الثواني";
+"Show Seconds" = "إظهار الثواني";
 "Analog Clock (Light)" = "ساعة تناظرية (فاتحة)";
 "World Clock" = "الساعة العالمية";
 "Time Zone" = "المنطقة الزمنية";
@@ -496,10 +499,7 @@
 "Square" = "مربع";
 "Round" = "دائري";
 "When widgets don't fit" = "عندما لا تتسع الأدوات المصغّرة";
-"Widget presentation" = "عرض الأدوات المصغّرة";
-"Widget Colors" = "ألوان الأدوات المصغّرة";
-"Monochrome removes accent colours from charts, controls and chrome." = "يزيل «أحادي اللون» ألوان التمييز من الرسوم البيانية وعناصر التحكم والإطارات.";
-"Colorful" = "ملوّن";
+"Effects & icons" = "التأثيرات والأيقونات";
 "Tile backgrounds & borders" = "خلفيات المربعات وحدودها";
 "Frosted fills and outlines around each widget." = "تعبئة ضبابية وحدود حول كل أداة مصغّرة.";
 "Dock shadow" = "ظل Dock";

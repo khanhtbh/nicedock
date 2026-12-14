@@ -98,13 +98,7 @@ struct AppearancePane: View {
             }
         }
 
-        SettingsGroup(title: L("Widget presentation")) {
-            SettingsRow(title: L("Widget Colors"), subtitle: L("Monochrome removes accent colours from charts, controls and chrome.")) {
-                Picker("", selection: setting(\.monochrome)) {
-                    Text(L("Colorful")).tag(false)
-                    Text(L("Monochrome")).tag(true)
-                }.pickerStyle(.segmented).labelsHidden().frame(width: 200)
-            }
+        SettingsGroup(title: L("Effects & icons")) {
             if s.dockStyle != .transparent {
                 ToggleRow(title: L("Tile backgrounds & borders"), subtitle: L("Frosted fills and outlines around each widget."), isOn: setting(\.tileBackgrounds))
             }

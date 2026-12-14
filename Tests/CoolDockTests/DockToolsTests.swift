@@ -160,7 +160,7 @@ import Testing
         fails(["kind": "timer", "profile": "Gaming"], "No profile 'Gaming'. Profiles: 0 Home")
         fails(["kind": "timer", "profile": 9], "No profile at index 9")
         fails(["kind": "timer", "config": ["seconds": 5]], "Valid settings: minutes")
-        fails(["kind": "cpuRing", "config": ["x": 1]], "cpuRing has no settings")
+        fails(["kind": "cpuRing", "config": ["x": 1]], "Valid settings: monochrome")  // every tiled widget has the per-widget Monochrome option
         fails(["kind": "timer", "config": ["minutes": 500]], "between 1 and 240 min")
         fails(["kind": "timer", "config": ["minutes": "soon"]], "must be a number")
         fails(["kind": "timer", "config": "minutes=5"], "must be an object")
@@ -216,11 +216,10 @@ import Testing
 
     @Test func setAppearance() throws {
         var state = Self.fresh()
-        let r = try AssistantFixture.run("set_appearance", ["dock_style": "white", "scale": 1.12, "corner_radius": "16.3", "monochrome": true, "theme": "dark"], on: &state)
+        let r = try AssistantFixture.run("set_appearance", ["dock_style": "white", "scale": 1.12, "corner_radius": "16.3", "theme": "dark"], on: &state)
         #expect(state.settings.dockStyle == .white)
         #expect(state.settings.dockScale == 1.1, "snapped to the 0.05 slider step")
         #expect(state.settings.cornerRadius == 16.5)
-        #expect(state.settings.monochrome)
         #expect(state.settings.appTheme == .dark)
         #expect(r.result["appearance"]?["dock_style"] == "white")
         #expect(AssistantFixture.failure("set_appearance", ["dock_style": "neon"], on: &state)?.contains("Valid values: lightGlass, liquidGlass, darkGlass") == true)

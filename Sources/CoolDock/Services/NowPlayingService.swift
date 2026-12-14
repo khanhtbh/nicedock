@@ -49,6 +49,8 @@ final class NowPlayingService {
     @ObservationIgnored private var positionBase: Double = 0
     @ObservationIgnored private var positionStamp = Date()
     @ObservationIgnored private var artworkKey = ""
+    @ObservationIgnored private var trackKey = ""
+    @ObservationIgnored private var artworkRetries = 0
     @ObservationIgnored private var started = false
     @ObservationIgnored private var remote: MediaRemoteBridge?
     /// MediaRemote is answering: it is the source of truth and the AppleScript paths stay quiet.
@@ -106,14 +108,28 @@ final class NowPlayingService {
         let app = Self.app(bundle: u.parent ?? u.bundle, pid: u.pid)
         appBundleID = app.bundleID
         appName = app.name
-        if let id = u.artworkID {
-            if id != artworkKey {
-                artworkKey = id
-                artwork = u.artwork.flatMap { Data(base64Encoded: $0) }.flatMap { Self.downsample($0) }
-            }
+        let track = "\(t)|\(artist)|\(album)"
+        if track != trackKey { trackKey = track; artworkRetries = 0 }
+        guard u.artworkID == nil || u.artworkID != artworkKey else { return }  // same cover: keep the decoded one
+        if let id = u.artworkID, let image = u.artwork.flatMap({ Data(base64Encoded: $0) }).flatMap({ Self.downsample($0) }) {
+            artworkKey = id
+            artwork = image
         } else {
+            // No cover yet (a track change often lands before its artwork), or the bytes never arrived or didn't decode:
+            // the helper sends them only once per cover, so ask it to resend.
             artworkKey = ""
             artwork = nil
+            retryArtwork()
+        }
+    }
+
+    /// Asks the helper for a fresh update with the artwork bytes, a few times per track with growing delays.
+    private func retryArtwork() {
+        guard remote != nil, artworkRetries < 3 else { return }
+        artworkRetries += 1
+        DispatchQueue.main.asyncAfter(deadline: .now() + Double(artworkRetries) * 0.8) { [weak self] in
+            guard let self, self.artwork == nil, self.remoteActive else { return }
+            self.remote?.send("refresh")
         }
     }
 
@@ -191,20 +207,31 @@ final class NowPlayingService {
         positionStamp = Date()
     }
 
-    private func refreshArtwork() async {
+    private func refreshArtwork(attempt: Int = 0) async {
         guard let p = player else { return }
         let key = "\(p.rawValue)|\(title)|\(album)"
         guard key != artworkKey else { return }
         artworkKey = key
+        var image: NSImage?
         switch p {
         case .spotify:
-            guard let d = await Script.run("tell application \"Spotify\" to return artwork url of current track"),
-                  let s = d.stringValue, let url = URL(string: s),
-                  let data = try? await Net.data(url) else { artwork = nil; return }
-            artwork = Self.downsample(data)
+            if let d = await Script.run("tell application \"Spotify\" to return artwork url of current track"),
+               let s = d.stringValue, let url = URL(string: s), let data = try? await Net.data(url) {
+                image = Self.downsample(data)
+            }
         case .music:
-            guard let d = await Script.run("tell application \"Music\" to tell artwork 1 of current track to return raw data") else { artwork = nil; return }
-            artwork = Self.downsample(d.data)
+            if let d = await Script.run("tell application \"Music\" to tell artwork 1 of current track to return raw data") {
+                image = Self.downsample(d.data)
+            }
+        }
+        guard artworkKey == key else { return }  // the track changed meanwhile: don't overwrite the newer cover
+        artwork = image
+        guard image == nil else { return }
+        // Players often expose the cover a moment after the track: let the next notification retry, and retry soon anyway.
+        artworkKey = ""
+        if attempt < 2 {
+            try? await Task.sleep(for: .seconds(1))
+            await refreshArtwork(attempt: attempt + 1)
         }
     }
 

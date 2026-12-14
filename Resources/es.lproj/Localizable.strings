@@ -170,10 +170,13 @@
 "Time Card" = "Tarjeta de hora";
 "Date" = "Fecha";
 "Day & Date" = "Día y fecha";
+"Date Card" = "Tarjeta de fecha";
+"Big day number with weekday, month and place." = "Número del día grande con día de la semana, mes y lugar.";
 "Date, Time & Weather" = "Fecha, hora y tiempo";
 "Flip Clock" = "Reloj de paletas";
 "Analog Clock" = "Reloj analógico";
 "Second Hand" = "Segundero";
+"Show Seconds" = "Mostrar segundos";
 "Analog Clock (Light)" = "Reloj analógico (claro)";
 "World Clock" = "Reloj mundial";
 "Time Zone" = "Zona horaria";
@@ -496,10 +499,7 @@
 "Square" = "Cuadrado";
 "Round" = "Redondo";
 "When widgets don't fit" = "Cuando los widgets no caben";
-"Widget presentation" = "Presentación de widgets";
-"Widget Colors" = "Colores de los widgets";
-"Monochrome removes accent colours from charts, controls and chrome." = "«Monocromo» elimina los colores de realce de gráficos, controles y elementos de la interfaz.";
-"Colorful" = "Colorido";
+"Effects & icons" = "Efectos e iconos";
 "Tile backgrounds & borders" = "Fondos y bordes de los mosaicos";
 "Frosted fills and outlines around each widget." = "Rellenos esmerilados y contornos alrededor de cada widget.";
 "Dock shadow" = "Sombra del Dock";

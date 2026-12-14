@@ -58,6 +58,16 @@ import Testing
         #expect(!np.hasTrack && np.artwork == nil && np.appName.isEmpty)
     }
 
+    @Test func artworkIdWithoutBytesDoesNotBlockTheCover() throws {
+        // The bytes come once per cover; if that update is missed, a later one carrying them must still be decoded.
+        let u = try updates()
+        let np = NowPlayingService()
+        np.apply(u[3])
+        #expect(np.artwork == nil)
+        np.apply(u[2])
+        #expect(np.artwork != nil)
+    }
+
     @Test func positionIsClampedAndRateAware() {
         let np = NowPlayingService()
         let t0 = Date(timeIntervalSince1970: 1_000)

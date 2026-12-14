@@ -154,7 +154,6 @@ enum AssistantTools {
                 "spacing": Schema.number("Space between widgets in points.", min: 0, max: 20),
                 "corner_radius": Schema.number("Widget corner radius in points.", min: 4, max: 22),
                 "overflow": Schema.string("When widgets don't fit: shrink them or scroll.", oneOf: Schema.raw(OverflowMode.self)),
-                "monochrome": Schema.boolean("Remove accent colours from charts, controls and chrome."),
                 "tile_backgrounds": Schema.boolean("Frosted fills and outlines around each widget."),
                 "shadow": Schema.boolean("Shadow under the Dock."),
                 "reduce_transparency": Schema.boolean("Solid fills instead of glass blur."),

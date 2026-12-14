@@ -69,7 +69,7 @@ final class AppStore {
     var layoutDirection: LayoutDirection { resolvedLanguage.isRTL ? .rightToLeft : .leftToRight }
 
     var palette: DockPalette {
-        DockPalette.make(style: settings.dockStyle, surface: settings.widgetSurface, monochrome: settings.monochrome,
+        DockPalette.make(style: settings.dockStyle, surface: settings.widgetSurface, monochrome: false,
                          tiles: settings.tileBackgrounds, reduceTransparency: reduceTransparency)
     }
 

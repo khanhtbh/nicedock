@@ -1143,3 +1143,17 @@ struct PermissionDeniedBehaviourTests {
                 "about 80 characters, then an ellipsis")
     }
 }
+
+/// The Braun clocks' Appearance setting: Auto follows the dock style, Light / Dark force the housing.
+@Suite struct BraunClockAppearanceTests {
+    @Test func appearanceOverridesTheDockStyle() {
+        let white = DockPalette.make(style: .white, surface: .white, monochrome: false, tiles: true, reduceTransparency: false)
+        let dark = DockPalette.make(style: .darkGlass, surface: .darkGlass, monochrome: false, tiles: true, reduceTransparency: false)
+        for kind in [WidgetKind.flipClock, .pixelClock] {
+            #expect(ClockBraun.isLight(WidgetInstance(kind: kind), white))
+            #expect(!ClockBraun.isLight(WidgetInstance(kind: kind), dark))
+            #expect(ClockBraun.isLight(WidgetInstance(kind: kind, config: ["appearance": "light"]), dark))
+            #expect(!ClockBraun.isLight(WidgetInstance(kind: kind, config: ["appearance": "dark"]), white))
+        }
+    }
+}

@@ -170,10 +170,13 @@
 "Time Card" = "کارت زمان";
 "Date" = "تاریخ";
 "Day & Date" = "روز و تاریخ";
+"Date Card" = "کارت تاریخ";
+"Big day number with weekday, month and place." = "شماره روز بزرگ همراه با روز هفته، ماه و مکان.";
 "Date, Time & Weather" = "تاریخ، ساعت و آب‌وهوا";
 "Flip Clock" = "ساعت ورقی";
 "Analog Clock" = "ساعت عقربه‌ای";
 "Second Hand" = "عقربه ثانیه‌شمار";
+"Show Seconds" = "نمایش ثانیه‌ها";
 "Analog Clock (Light)" = "ساعت عقربه‌ای (روشن)";
 "World Clock" = "ساعت جهانی";
 "Time Zone" = "منطقه زمانی";
@@ -498,10 +501,7 @@
 "Square" = "چهارگوش";
 "Round" = "گرد";
 "When widgets don't fit" = "وقتی ابزارک‌ها جا نمی‌شوند";
-"Widget presentation" = "نمایش ابزارک‌ها";
-"Widget Colors" = "رنگ ابزارک‌ها";
-"Monochrome removes accent colours from charts, controls and chrome." = "حالت تک‌رنگ، رنگ‌های تأکیدی را از نمودارها، کنترل‌ها و عناصر رابط حذف می‌کند.";
-"Colorful" = "رنگی";
+"Effects & icons" = "جلوه‌ها و آیکون‌ها";
 "Tile backgrounds & borders" = "پس‌زمینه و حاشیه کاشی‌ها";
 "Frosted fills and outlines around each widget." = "پس‌زمینه مات و حاشیه دور هر ابزارک.";
 "Dock shadow" = "سایه داک";

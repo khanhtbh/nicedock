@@ -170,10 +170,13 @@
 "Time Card" = "Карточка времени";
 "Date" = "Дата";
 "Day & Date" = "День и дата";
+"Date Card" = "Карточка даты";
+"Big day number with weekday, month and place." = "Крупное число с днём недели, месяцем и местом.";
 "Date, Time & Weather" = "Дата, время и погода";
 "Flip Clock" = "Перекидные часы";
 "Analog Clock" = "Аналоговые часы";
 "Second Hand" = "Секундная стрелка";
+"Show Seconds" = "Показывать секунды";
 "Analog Clock (Light)" = "Аналоговые часы (светлые)";
 "World Clock" = "Мировые часы";
 "Time Zone" = "Часовой пояс";
@@ -496,10 +499,7 @@
 "Square" = "Острые";
 "Round" = "Круглые";
 "When widgets don't fit" = "Если виджеты не помещаются";
-"Widget presentation" = "Отображение виджетов";
-"Widget Colors" = "Цвета виджетов";
-"Monochrome removes accent colours from charts, controls and chrome." = "Монохромный режим убирает акцентные цвета из графиков, элементов управления и интерфейса.";
-"Colorful" = "Цветной";
+"Effects & icons" = "Эффекты и значки";
 "Tile backgrounds & borders" = "Фон и рамки плиток";
 "Frosted fills and outlines around each widget." = "Матовая заливка и контур вокруг каждого виджета.";
 "Dock shadow" = "Тень Dock";

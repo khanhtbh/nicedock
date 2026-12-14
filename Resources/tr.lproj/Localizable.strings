@@ -170,10 +170,13 @@
 "Time Card" = "Saat Kartı";
 "Date" = "Tarih";
 "Day & Date" = "Gün ve Tarih";
+"Date Card" = "Tarih Kartı";
+"Big day number with weekday, month and place." = "Büyük gün numarası; hafta günü, ay ve konumla.";
 "Date, Time & Weather" = "Tarih, Saat ve Hava Durumu";
 "Flip Clock" = "Çevirmeli Saat";
 "Analog Clock" = "Analog Saat";
 "Second Hand" = "Saniye İbresi";
+"Show Seconds" = "Saniyeleri göster";
 "Analog Clock (Light)" = "Analog Saat (Açık)";
 "World Clock" = "Dünya Saati";
 "Time Zone" = "Saat Dilimi";
@@ -496,10 +499,7 @@
 "Square" = "Kare";
 "Round" = "Yuvarlak";
 "When widgets don't fit" = "Widget'lar sığmadığında";
-"Widget presentation" = "Widget sunumu";
-"Widget Colors" = "Widget Renkleri";
-"Monochrome removes accent colours from charts, controls and chrome." = "Tek Renkli; grafiklerden, denetimlerden ve arayüz çerçevesinden vurgu renklerini kaldırır.";
-"Colorful" = "Renkli";
+"Effects & icons" = "Efektler ve simgeler";
 "Tile backgrounds & borders" = "Kutucuk arka planları ve kenarlıkları";
 "Frosted fills and outlines around each widget." = "Her widget'ın çevresinde buzlu dolgu ve dış çizgi.";
 "Dock shadow" = "Dock gölgesi";

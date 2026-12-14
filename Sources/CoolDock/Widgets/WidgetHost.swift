@@ -8,8 +8,16 @@ struct WidgetHost: View {
     var body: some View {
         WidgetFactory.view(for: instance)
             .environment(\.widget, instance)
+            .environment(\.palette, widgetPalette)
             .contextMenu { WidgetMenu(instance: instance) }
             .help(instance.kind.spec.bare ? "" : instance.kind.spec.localizedTitle)
+    }
+
+    private var widgetPalette: DockPalette {
+        let base = AppStore.shared.palette
+        return DockPalette.make(style: AppStore.shared.settings.dockStyle, surface: AppStore.shared.settings.widgetSurface,
+                                monochrome: instance.bool("monochrome", false), tiles: base.drawTiles,
+                                reduceTransparency: AppStore.shared.reduceTransparency)
     }
 }
 

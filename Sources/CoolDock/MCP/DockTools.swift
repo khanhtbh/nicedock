@@ -111,7 +111,7 @@ enum DockTools {
         [
             "dock_style": .string(s.dockStyle.rawValue), "widget_surface": .string(s.widgetSurface.rawValue), "theme": .string(s.appTheme.rawValue),
             "scale": .double(s.dockScale), "spacing": .double(s.widgetSpacing), "corner_radius": .double(s.cornerRadius),
-            "overflow": .string(s.overflow.rawValue), "monochrome": .bool(s.monochrome), "tile_backgrounds": .bool(s.tileBackgrounds),
+            "overflow": .string(s.overflow.rawValue), "tile_backgrounds": .bool(s.tileBackgrounds),
             "shadow": .bool(s.shadow), "reduce_transparency": .bool(s.reduceTransparency), "icon_style": .string(s.iconStyle.rawValue),
             "animations": .bool(s.animations)
         ]
@@ -312,7 +312,6 @@ enum DockTools {
         if let v = try args.double("spacing", in: 0...20, step: 1, unit: "pt") { s.widgetSpacing = v }
         if let v = try args.double("corner_radius", in: 4...22, step: 0.5, unit: "pt") { s.cornerRadius = v }
         if let v = try args.choice("overflow", OverflowMode.self) { s.overflow = v }
-        if let v = try args.bool("monochrome") { s.monochrome = v }
         if let v = try args.bool("tile_backgrounds") { s.tileBackgrounds = v }
         if let v = try args.bool("shadow") { s.shadow = v }
         if let v = try args.bool("reduce_transparency") { s.reduceTransparency = v }

@@ -81,7 +81,7 @@ struct GeneralPaneBehaviourTests {
         let notes = SettingsNotes()
         defer { notes.stop() }
         let switches: [WritableKeyPath<CoolDock.Settings, Bool>] = [
-            \.showMenuBarIcon, \.monochrome, \.tileBackgrounds, \.reduceTransparency, \.shadow, \.animations,
+            \.showMenuBarIcon, \.tileBackgrounds, \.reduceTransparency, \.shadow, \.animations,
             \.hideOnWindowHover, \.hideDuringFullscreen, \.runningAppsCollapsed, \.openFoldersInFinder, \.dragAppsToRearrange,
             \.showProfileSwitcher, \.dragToSwitchProfiles, \.showAppLabelsOnHover, \.showRunningIndicators,
             \.profileHotKeysEnabled, \.pauseWhenHidden, \.useEstedad, \.toggleHotKey.enabled,
@@ -191,9 +191,11 @@ struct AppearancePaneBehaviourTests {
     @Test func colorsTilesAndTransparency() {
         Behaviour.restoringSettings { store in
             store.settings.dockStyle = .darkGlass
-            setting(\.monochrome).wrappedValue = true
-            #expect(store.palette.accent(.cdRed) == store.palette.primary, "Monochrome drops accent colours")
-            setting(\.monochrome).wrappedValue = false
+            // Monochrome is per widget now: every tiled widget offers it, and it drops accent colours.
+            #expect(WidgetKind.flipClock.spec.fields.contains { $0.key == "monochrome" })
+            #expect(!WidgetKind.app.spec.fields.contains { $0.key == "monochrome" })
+            let mono = DockPalette.make(style: .darkGlass, surface: .glass, monochrome: true, tiles: true, reduceTransparency: false)
+            #expect(mono.accent(.cdRed) == mono.primary, "Monochrome drops accent colours")
             #expect(store.palette.accent(.cdRed) == .cdRed)
 
             setting(\.tileBackgrounds).wrappedValue = false

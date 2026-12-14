@@ -234,10 +234,13 @@
 "Time Card" = "Time Card";
 "Date" = "Date";
 "Day & Date" = "Day & Date";
+"Date Card" = "Date Card";
+"Big day number with weekday, month and place." = "Big day number with weekday, month and place.";
 "Date, Time & Weather" = "Date, Time & Weather";
 "Flip Clock" = "Flip Clock";
 "Analog Clock" = "Analog Clock";
 "Second Hand" = "Second Hand";
+"Show Seconds" = "Show Seconds";
 "Analog Clock (Light)" = "Analog Clock (Light)";
 "World Clock" = "World Clock";
 "Time Zone" = "Time Zone";
@@ -628,10 +631,7 @@
 "Square" = "Square";
 "Round" = "Round";
 "When widgets don't fit" = "When widgets don't fit";
-"Widget presentation" = "Widget presentation";
-"Widget Colors" = "Widget Colors";
-"Monochrome removes accent colours from charts, controls and chrome." = "Monochrome removes accent colours from charts, controls and chrome.";
-"Colorful" = "Colorful";
+"Effects & icons" = "Effects & icons";
 "Tile backgrounds & borders" = "Tile backgrounds & borders";
 "Frosted fills and outlines around each widget." = "Frosted fills and outlines around each widget.";
 "App Icon Style" = "App Icon Style";

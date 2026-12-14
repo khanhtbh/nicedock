@@ -7,7 +7,7 @@ enum WidgetKind: String, Codable, CaseIterable, Identifiable {
     case app, appFolder, applications, trash, folder, downloads, recentFiles, fileShelf, airDrop, dropbox
     case bookmarks, searchWeb, findFiles, appSwitcher, runningApps
     // Clocks
-    case clockDigital, clockSeconds, clockDate, timeHero, dateTile, dayDate, dateTimeWeather, flipClock
+    case clockDigital, clockSeconds, clockDate, timeHero, dateTile, dateCard, dayDate, dateTimeWeather, flipClock
     case analogDark, analogLight, worldClock, pixelClock
     case timer, stopwatch, pomodoro, drinkWater, posture
     // Calendar
@@ -38,7 +38,25 @@ enum WidgetKind: String, Codable, CaseIterable, Identifiable {
     case aiUsage
 
     var id: String { rawValue }
-    var spec: WidgetSpec { WidgetCatalog.spec(self) }
+    /// Only widgets with visible accent-driven content expose Monochrome.
+    var spec: WidgetSpec {
+        var s = WidgetCatalog.spec(self)
+        if supportsMonochrome { s.fields.append(WidgetCatalog.monochromeField) }
+        return s
+    }
+
+    var supportsMonochrome: Bool {
+        switch self {
+        case .agenda, .analogDark, .appVolume, .batteryRing, .calendarToday, .contactCard, .cpuGraph, .cpuRing,
+             .cryptoChart, .cryptoQuote, .cryptoWatchlist, .dateCard, .drinkWater, .dropbox, .githubContributions,
+             .habitTracker, .linear, .memoryGraph, .memoryRing, .networkGraph, .nextMeeting, .pixelClock, .pomodoro,
+             .posture, .quickToggles, .recentPhoto, .reminders, .screenshots, .shopifyChart, .shopifyOverview,
+             .shopifyToday, .stockChart, .stockQuote, .stockWatchlist, .storageRing, .stopwatch, .sunriseSunset,
+             .supabase, .systemOverview, .temperatureRing, .timer, .todo, .visitorsChart, .voiceMemo, .weekStrip,
+             .windowManager, .zoomMeeting: true
+        default: false
+        }
+    }
 }
 
 struct WidgetSpec {
@@ -76,6 +94,10 @@ enum WidgetCatalog {
     }
     static let cityField = ConfigField(key: "city", title: "Location", type: .city, help: "Leave empty to use your current location.")
     static let accentField = ConfigField(key: "color", title: "Accent Color", type: .color)
+    static let monochromeField = ConfigField(key: "monochrome", title: "Monochrome", type: .toggle)
+    /// Housing colour of the Braun-style clocks: follow the dock style, or force white / black.
+    static let appearanceField = ConfigField(key: "appearance", title: "Appearance", type: .choice([
+        ConfigOption(value: "auto", title: "Auto"), ConfigOption(value: "light", title: "Light"), ConfigOption(value: "dark", title: "Dark")]))
     static let chartStyleField = ConfigField(key: "chart", title: "Chart Style",
                                              type: .choice([ConfigOption(value: "area", title: "Area"), ConfigOption(value: "braille", title: "Braille")]))
 
@@ -143,13 +165,18 @@ enum WidgetCatalog {
             return WidgetSpec(category: .clocks, title: "Time Card", summary: "Centered time and date.", symbol: "clock.circle", width: 92)
         case .dateTile:
             return WidgetSpec(category: .clocks, title: "Date", summary: "Day number and month.", symbol: "calendar.day.timeline.left", width: 70)
+        case .dateCard:
+            return WidgetSpec(category: .clocks, title: "Date Card", summary: "Big day number with weekday, month and place.", symbol: "calendar", width: 62,
+                              fields: [appearanceField], defaults: ["appearance": "auto"])
         case .dayDate:
             return WidgetSpec(category: .clocks, title: "Day & Date", summary: "Weekday above the date.", symbol: "textformat", width: 101)
         case .dateTimeWeather:
             return WidgetSpec(category: .clocks, title: "Date, Time & Weather", summary: "Date, time and current weather together.", symbol: "cloud.sun.circle", width: 142,
                               fields: [cityField])
         case .flipClock:
-            return WidgetSpec(category: .clocks, title: "Flip Clock", summary: "Retro split-flap digits.", symbol: "rectangle.split.2x1", width: 164)
+            return WidgetSpec(category: .clocks, title: "Flip Clock", summary: "Retro split-flap digits.", symbol: "rectangle.split.2x1", width: 164,
+                              fields: [ConfigField(key: "seconds", title: "Show Seconds", type: .toggle), appearanceField],
+                              defaults: ["seconds": "0", "appearance": "auto"])
         case .analogDark:
             return WidgetSpec(category: .clocks, title: "Analog Clock", summary: "Minimal dark analog face.", symbol: "clock", width: 81,
                               fields: [ConfigField(key: "seconds", title: "Second Hand", type: .toggle)], defaults: ["seconds": "1"])
@@ -163,7 +190,7 @@ enum WidgetCatalog {
                               defaults: ["zone": "Asia/Tehran", "label": "Tehran"])
         case .pixelClock:
             return WidgetSpec(category: .clocks, title: "Pixel Clock", summary: "Dot-matrix time display.", symbol: "circle.grid.3x3", width: 150,
-                              fields: [accentField], defaults: ["color": "#30D158"])
+                              fields: [accentField, appearanceField], defaults: ["color": "#30D158", "appearance": "auto"])
         case .timer:
             return WidgetSpec(category: .clocks, title: "Timer", summary: "Countdown timer with a progress border.", symbol: "timer", width: 155,
                               fields: [ConfigField(key: "minutes", title: "Duration", type: .number(min: 1, max: 240, step: 1, unit: "min"))],

@@ -170,10 +170,13 @@
 "Time Card" = "時刻カード";
 "Date" = "日付";
 "Day & Date" = "曜日と日付";
+"Date Card" = "日付カード";
+"Big day number with weekday, month and place." = "大きな日付と曜日、月、場所。";
 "Date, Time & Weather" = "日付、時刻、天気";
 "Flip Clock" = "フリップ時計";
 "Analog Clock" = "アナログ時計";
 "Second Hand" = "秒針";
+"Show Seconds" = "秒を表示";
 "Analog Clock (Light)" = "アナログ時計（ライト）";
 "World Clock" = "世界時計";
 "Time Zone" = "時間帯";
@@ -496,10 +499,7 @@
 "Square" = "四角";
 "Round" = "丸";
 "When widgets don't fit" = "ウィジェットが収まらないとき";
-"Widget presentation" = "ウィジェットの表示";
-"Widget Colors" = "ウィジェットの色";
-"Monochrome removes accent colours from charts, controls and chrome." = "モノクロにすると、チャート、コントロール、枠からアクセントカラーが取り除かれます。";
-"Colorful" = "カラフル";
+"Effects & icons" = "エフェクトとアイコン";
 "Tile backgrounds & borders" = "タイルの背景と枠線";
 "Frosted fills and outlines around each widget." = "各ウィジェットのすりガラス風の塗りと輪郭線。";
 "Dock shadow" = "Dockの影";

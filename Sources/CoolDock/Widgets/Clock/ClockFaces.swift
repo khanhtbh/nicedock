@@ -1,56 +1,158 @@
 import SwiftUI
 
+// MARK: - Braun finish
+
+/// Dieter Rams-era Braun: matte plastic housing (white in light themes, black in dark), a recessed smoked
+/// window, and the signature yellow as the one accent.
+enum ClockBraun {
+    static let yellow = Color(red: 0.98, green: 0.72, blue: 0.08)
+
+    /// White housing? The widget's "appearance" setting, or the dock style when it's "auto".
+    static func isLight(_ w: WidgetInstance, _ p: DockPalette) -> Bool {
+        switch w.string("appearance", "auto") {
+        case "light": true
+        case "dark": false
+        default: p.isLight
+        }
+    }
+
+    /// Warm off-white or charcoal plastic, lit from above.
+    static func housing(_ light: Bool) -> AnyShapeStyle {
+        AnyShapeStyle(light
+            ? LinearGradient(colors: [Color(red: 0.95, green: 0.94, blue: 0.91), Color(red: 0.82, green: 0.81, blue: 0.78)], startPoint: .top, endPoint: .bottom)
+            : LinearGradient(colors: [Color(white: 0.21), Color(white: 0.1)], startPoint: .top, endPoint: .bottom))
+    }
+
+    /// Moulded edge on the housing, the same in both finishes: highlight along the top, shade along the bottom,
+    /// and a hairline silhouette so the white housing still reads on a white dock.
+    static func bevel(radius: CGFloat, light: Bool) -> some View {
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+        return shape.strokeBorder(LinearGradient(stops: [
+                .init(color: .white.opacity(light ? 1 : 0.28), location: 0),
+                .init(color: .white.opacity(0), location: 0.35),
+                .init(color: .black.opacity(0), location: 0.65),
+                .init(color: .black.opacity(light ? 0.22 : 0.5), location: 1),
+            ], startPoint: .top, endPoint: .bottom), lineWidth: 1.2)
+            .overlay(shape.strokeBorder(.black.opacity(light ? 0.18 : 0.55), lineWidth: 0.5))
+            .allowsHitTesting(false)
+    }
+
+    /// Recessed display window: a chamfered opening (shaded top, lit bottom), then the smoked glass with an inner shadow.
+    static func window(radius: CGFloat, light: Bool) -> some View {
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+        return shape.fill(Color(white: 0.05).shadow(.inner(color: .black.opacity(0.9), radius: 2, y: 1.5)))
+            .overlay(shape.strokeBorder(LinearGradient(colors: [.black.opacity(0.5), .white.opacity(0.12)], startPoint: .top, endPoint: .bottom), lineWidth: 0.75))
+            .background(RoundedRectangle(cornerRadius: radius + 1.5, style: .continuous)
+                .fill(LinearGradient(colors: [.black.opacity(light ? 0.3 : 0.6), .white.opacity(light ? 0.95 : 0.2)], startPoint: .top, endPoint: .bottom))
+                .padding(-1.5))
+    }
+}
+
 // MARK: - Flip clock
 
-/// Four split-flap cards that fill the tile edge to edge (no tile chrome, as in the reference).
+/// Braun-style flip clock: one split-flap card per hours / minutes (/ seconds) pair behind a chrome-framed
+/// glossy window, a snooze bar with a red lamp on top and a knurled knob on the right.
 struct ClockFlipView: View {
     let w: WidgetInstance
     @Environment(\.metrics) private var m
+    @Environment(\.palette) private var p
 
     var body: some View {
-        ClockTicker { date in
-            let g = Self.glyphs(Fmt.clock(date))
-            HStack(spacing: 0) {
-                ClockFlipCard(glyph: g[0])
-                Spacer().frame(width: m.u(3.5))
-                ClockFlipCard(glyph: g[1])
-                Spacer().frame(width: m.u(5))
-                ClockFlipCard(glyph: g[2])
-                Spacer().frame(width: m.u(3.5))
-                ClockFlipCard(glyph: g[3])
+        let light = ClockBraun.isLight(w, p)
+        let seconds = w.bool("seconds", false)
+        // Window 50 pt tall from y 8 leaves 42 pt cards; digits are sized to the card, not the tile.
+        let card = m.u(44)
+        let digits = m.u(seconds ? 29 : 33)  // three narrower cards need a little margin around two digits
+        Tile(width: w.kind.spec.width, fill: ClockBraun.housing(light)) {
+            ZStack(alignment: .topLeading) {
+                ClockFlipSnoozeBar(light: light)
+                    .frame(width: m.u(44), height: m.u(6))
+                    .offset(x: m.u(60), y: 0)
+                ClockFlipKnob()
+                    .frame(width: m.u(9), height: m.u(24))
+                    .offset(x: m.u(156), y: m.u(21))
+                ClockTicker(seconds: seconds) { date in
+                    HStack(spacing: m.u(4)) {
+                        ForEach(Array(Self.groups(Fmt.clock(date, seconds: seconds)).enumerated()), id: \.offset) { _, g in
+                            ClockFlipCard(glyph: g, height: card, size: digits).frame(width: m.u(seconds ? 44 : 62))
+                        }
+                    }
+                    .frame(maxWidth: .infinity)
+                    .frame(width: m.u(146), height: m.u(50))
+                    .background(ClockFlipWindow())
+                    // 44 pt cards centered inside the 50 pt window: equal 3 pt top/bottom margin.
+                    .offset(x: m.u(6), y: m.u(8))
+                }
             }
-            .padding(.horizontal, m.u(1))
-            // The reference cards sit half a point low.
-            .offset(y: m.u(0.5))
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
-        .frame(width: m.u(w.kind.spec.width), height: m.tileHeight)
+        .overlay(ClockBraun.bevel(radius: m.tileRadius, light: light))
         .environment(\.layoutDirection, .leftToRight)
-        .contentShape(Rectangle())
     }
 
-    /// "9:41" → [" ", "9", "4", "1"]; "12:34" → ["1", "2", "3", "4"].
-    static func glyphs(_ s: String) -> [String] {
-        let parts = s.split(separator: ":").map { $0.map(String.init) }
-        var hours = parts.first ?? []
-        let minutes = parts.count > 1 ? parts[1] : []
-        while hours.count < 2 { hours.insert("", at: 0) }
-        var out = Array(hours.suffix(2)) + Array(minutes.prefix(2))
-        while out.count < 4 { out.append("") }
-        return out
+    /// "21:11:55" → ["21", "11", "55"]; "9:41" → ["9", "41"].
+    static func groups(_ s: String) -> [String] { s.split(separator: ":").map(String.init) }
+}
+
+/// Glossy black glass inside a polished chrome bezel.
+private struct ClockFlipWindow: View {
+    @Environment(\.metrics) private var m
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: m.u(5), style: .continuous)
+        shape.fill(LinearGradient(colors: [Color(white: 0.13), Color(white: 0.03)], startPoint: .top, endPoint: .bottom))
+            .overlay(shape.strokeBorder(LinearGradient(stops: [
+                .init(color: Color(white: 0.95), location: 0), .init(color: Color(white: 0.45), location: 0.45),
+                .init(color: Color(white: 0.25), location: 0.6), .init(color: Color(white: 0.8), location: 1),
+            ], startPoint: .top, endPoint: .bottom), lineWidth: m.u(1.5)))
+            .overlay(shape.inset(by: m.u(1.5)).stroke(.black.opacity(0.8), lineWidth: m.u(0.75)))
+            .shadow(color: .black.opacity(0.5), radius: m.u(1), y: m.u(0.5))
+    }
+}
+
+/// Snooze bar along the top edge with a small red lamp.
+private struct ClockFlipSnoozeBar: View {
+    var light: Bool
+    @Environment(\.metrics) private var m
+    var body: some View {
+        let shape = UnevenRoundedRectangle(bottomLeadingRadius: m.u(2), bottomTrailingRadius: m.u(2))
+        shape.fill(LinearGradient(colors: light ? [Color(white: 0.78), Color(white: 0.7)] : [Color(white: 0.07), Color(white: 0.03)], startPoint: .top, endPoint: .bottom))
+            .overlay(shape.stroke(.black.opacity(light ? 0.15 : 0.6), lineWidth: m.u(0.5)))
+            .overlay {
+                Capsule().fill(Color(red: 0.95, green: 0.2, blue: 0.12))
+                    .frame(width: m.u(4), height: m.u(2))
+                    .shadow(color: .red.opacity(0.8), radius: m.u(1.5))
+            }
+    }
+}
+
+/// Knurled side knob peeking out of the right edge.
+private struct ClockFlipKnob: View {
+    @Environment(\.metrics) private var m
+    var body: some View {
+        Canvas { ctx, size in
+            ctx.fill(Path(roundedRect: CGRect(origin: .zero, size: size), cornerRadius: 1.5), with: .color(Color(white: 0.08)))
+            let step = size.height / 10
+            for i in 0..<10 {
+                ctx.fill(Path(CGRect(x: 0, y: CGFloat(i) * step + step * 0.25, width: size.width, height: step * 0.4)), with: .color(Color(white: 0.28)))
+            }
+        }
+        .accessibilityHidden(true)
     }
 }
 
 private struct ClockFlipCard: View {
     var glyph: String
+    var height: CGFloat
+    var size: CGFloat
     @State private var from: String?
     @State private var progress: Double = 1
     @Environment(\.metrics) private var m
 
     var body: some View {
-        ClockFlipStack(old: from ?? glyph, new: glyph, progress: progress)
+        ClockFlipStack(old: from ?? glyph, new: glyph, progress: progress, height: height, size: size)
             .frame(maxWidth: .infinity)
-            .frame(height: m.tileHeight)
-            .clipShape(RoundedRectangle(cornerRadius: m.u(6), style: .continuous))
+            .frame(height: height)
+            .clipShape(RoundedRectangle(cornerRadius: m.u(3.5), style: .continuous))
             .onChange(of: glyph) { old, _ in
                 from = old
                 progress = 0
@@ -64,8 +166,9 @@ private struct ClockFlipStack: View, Animatable {
     var old: String
     var new: String
     var progress: Double
+    var height: CGFloat
+    var size: CGFloat
     @Environment(\.metrics) private var m
-    @Environment(\.palette) private var p
 
     var animatableData: Double {
         get { progress }
@@ -76,54 +179,52 @@ private struct ClockFlipStack: View, Animatable {
         let flipping = progress < 1
         ZStack {
             VStack(spacing: 0) {
-                ClockFlipHalf(glyph: new, top: true)
-                ClockFlipHalf(glyph: flipping ? old : new, top: false)
+                ClockFlipHalf(glyph: new, top: true, height: height, size: size)
+                ClockFlipHalf(glyph: flipping ? old : new, top: false, height: height, size: size)
             }
             if flipping {
                 if progress < 0.5 {
-                    ClockFlipHalf(glyph: old, top: true, opaque: true)
+                    ClockFlipHalf(glyph: old, top: true, height: height, size: size)
                         .rotation3DEffect(.degrees(progress * 180), axis: (x: -1, y: 0, z: 0), anchor: .bottom, perspective: 0.45)
                         .frame(maxHeight: .infinity, alignment: .top)
                 } else {
-                    ClockFlipHalf(glyph: new, top: false, opaque: true)
+                    ClockFlipHalf(glyph: new, top: false, height: height, size: size)
                         .rotation3DEffect(.degrees((1 - progress) * 180), axis: (x: 1, y: 0, z: 0), anchor: .top, perspective: 0.45)
                         .frame(maxHeight: .infinity, alignment: .bottom)
                 }
             }
-            // The split: a faint 2 pt highlight drawn over the numeral (≈24 % white in the reference).
-            Rectangle()
-                .fill(p.primary.opacity(p.isLight ? 0.25 : 0.28))
-                .frame(height: m.u(2))
+            // The split: a dark gap with a faint highlight on the lower flap's edge.
+            VStack(spacing: 0) {
+                Rectangle().fill(.black).frame(height: m.u(1))
+                Rectangle().fill(.white.opacity(0.08)).frame(height: m.u(0.5))
+            }
         }
     }
 }
 
+/// One half of a flap: matte black card, white grotesque numeral, a slight sheen on the upper half.
 private struct ClockFlipHalf: View {
     var glyph: String
     var top: Bool
-    var opaque = false
-    @Environment(\.metrics) private var m
-    @Environment(\.palette) private var p
-
-    private var fill: Color {
-        if opaque { return Color(white: p.isLight ? (top ? 0.92 : 0.88) : (top ? 0.13 : 0.18)) }
-        return p.primary.opacity(p.isLight ? (top ? 0.06 : 0.09) : (top ? 0.114 : 0.174))
-    }
+    var height: CGFloat
+    var size: CGFloat
 
     var body: some View {
-        let h = m.tileHeight
         ZStack {
-            fill
+            LinearGradient(colors: top ? [Color(white: 0.2), Color(white: 0.15)] : [Color(white: 0.14), Color(white: 0.11)],
+                           startPoint: .top, endPoint: .bottom)
             Text(verbatim: glyph)
-                .font(.dock(m.u(41.5), .bold, mono: true))
-                .foregroundStyle(p.clockInk)
-                .offset(y: ClockFormat.digitDrop(m.u(41.5)))
+                .font(.dock(size, .semibold, mono: true))
+                .foregroundStyle(Color(white: 0.98))
+                .shadow(color: .black.opacity(0.5), radius: 0.5, y: 0.5)
+                .offset(y: ClockFormat.digitDrop(size))
                 .frame(maxWidth: .infinity)
-                .frame(height: h)
-                .frame(height: h / 2, alignment: top ? .top : .bottom)
+                .frame(height: height)
+                .frame(height: height / 2, alignment: top ? .top : .bottom)
+                .padding(.vertical, 1.5)
                 .clipped()
         }
-        .frame(height: h / 2)
+        .frame(height: height / 2)
     }
 }
 
@@ -291,7 +392,8 @@ private enum ClockAnalogDraw {
 
 // MARK: - Pixel clock
 
-/// Dot-matrix time (5 × 7 dots per digit) in the widget's accent colour over dim off-dots.
+/// Braun-style LED clock: dot-matrix time in the widget's colour (yellow colon) behind a smoked window
+/// set in the plastic housing.
 struct ClockPixelView: View {
     let w: WidgetInstance
     @Environment(\.metrics) private var m
@@ -299,14 +401,21 @@ struct ClockPixelView: View {
 
     var body: some View {
         let accent = p.accent(Color(hex: w.string("color", "#30D158")))
-        Tile(width: w.kind.spec.width, padding: .hv(11, 12)) {
+        let light = ClockBraun.isLight(w, p)
+        Tile(width: w.kind.spec.width, padding: .all(6), fill: ClockBraun.housing(light)) {
             ClockTicker { date in
                 let text = Fmt.clock(date)
                 Canvas { ctx, size in
-                    ClockDotMatrix.draw(text, in: ctx, size: size, on: accent, off: accent.opacity(0.12))
+                    ClockDotMatrix.draw(text, in: ctx, size: size, on: accent, off: accent.opacity(0.1), colon: ClockBraun.yellow)
                 }
+                // LED glow
+                .shadow(color: accent.opacity(0.6), radius: m.u(2.5))
+                .padding(.horizontal, m.u(6))
+                .padding(.vertical, m.u(7))
+                .background(ClockBraun.window(radius: m.u(6), light: light))
             }
         }
+        .overlay(ClockBraun.bevel(radius: m.tileRadius, light: light))
         .environment(\.layoutDirection, .leftToRight)
     }
 }
@@ -351,7 +460,8 @@ enum ClockDotMatrix {
 
     private static func columns(_ ch: Character) -> Int { ch == ":" ? 1 : 5 }
 
-    static func draw(_ text: String, in ctx: GraphicsContext, size: CGSize, on: Color, off: Color) {
+    /// `colon` lights the separator dots in their own colour (nil = `on`).
+    static func draw(_ text: String, in ctx: GraphicsContext, size: CGSize, on: Color, off: Color, colon: Color? = nil) {
         let chars = Array(text)
         guard !chars.isEmpty else { return }
         let cols = chars.reduce(0) { $0 + columns($1) } + chars.count - 1
@@ -361,6 +471,7 @@ enum ClockDotMatrix {
         let y0 = (size.height - pitch * 7) / 2
 
         var lit = Path()
+        var sep = Path()
         var dim = Path()
         var col = 0
         for (i, ch) in chars.enumerated() {
@@ -375,7 +486,7 @@ enum ClockDotMatrix {
                 let bits = Array(rows[r])
                 for c in 0..<w {
                     let rect = CGRect(x: x0 + CGFloat(col + c) * pitch + (pitch - d) / 2, y: y0 + CGFloat(r) * pitch + (pitch - d) / 2, width: d, height: d)
-                    if c < bits.count, bits[c] == "#" { lit.addEllipse(in: rect) } else { dim.addEllipse(in: rect) }
+                    if c < bits.count, bits[c] == "#" { if ch == ":" { sep.addEllipse(in: rect) } else { lit.addEllipse(in: rect) } } else { dim.addEllipse(in: rect) }
                 }
             }
             col += w
@@ -389,5 +500,6 @@ enum ClockDotMatrix {
         }
         ctx.fill(dim, with: .color(off))
         ctx.fill(lit, with: .color(on))
+        ctx.fill(sep, with: .color(colon ?? on))
     }
 }

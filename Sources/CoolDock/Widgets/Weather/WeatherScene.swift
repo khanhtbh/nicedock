@@ -13,6 +13,20 @@ enum WeatherScene {
             seed()
         case .weatherCondition:
             seed(code: 63)
+        case .skyStrip:
+            // One frame per look: `skyStrip` (fair afternoon), `skyStrip-night`, `-sunset`, `-cloudy`, `-haze`, `-rain`, `-thunder`, `-snow`.
+            let (hour, code): (Int, Int) = switch variant {
+            case "night": (23, 0)
+            case "sunset": (20, 1)
+            case "cloudy": (13, 3)
+            case "haze": (13, 45)
+            case "rain": (13, 63)
+            case "thunder": (13, 95)
+            case "snow": (13, 73)
+            default: (14, 2)
+            }
+            ReferenceScene.now = at(2026, 6, 21, hour, 0)
+            seed(code: code)
         case .dateTimeWeather:
             // The frame reads "Jun 24, Saturday 14:32" (a Saturday in 2023).
             ReferenceScene.now = at(2023, 6, 24, 14, 32)

@@ -6,6 +6,9 @@ import SwiftUI
 /// window, and the signature yellow as the one accent.
 enum ClockBraun {
     static let yellow = Color(red: 0.98, green: 0.72, blue: 0.08)
+    /// Accent for text: the yellow on the dark housing; on the light one it washes out, so a burnt orange
+    /// (≈ 4.5 : 1 against the off-white) in the same warm family.
+    static func accent(light: Bool) -> Color { light ? Color(red: 0.72, green: 0.28, blue: 0) : yellow }
 
     /// White housing? The widget's "appearance" setting, or the dock style when it's "auto".
     static func isLight(_ w: WidgetInstance, _ p: DockPalette) -> Bool {
@@ -95,7 +98,7 @@ struct ClockFlipView: View {
 }
 
 /// Glossy black glass inside a polished chrome bezel.
-private struct ClockFlipWindow: View {
+struct ClockFlipWindow: View {
     @Environment(\.metrics) private var m
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: m.u(5), style: .continuous)
@@ -140,7 +143,7 @@ private struct ClockFlipKnob: View {
     }
 }
 
-private struct ClockFlipCard: View {
+struct ClockFlipCard: View {
     var glyph: String
     var height: CGFloat
     var size: CGFloat
